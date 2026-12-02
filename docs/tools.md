@@ -102,25 +102,25 @@ the expected, correct result** - that gap *is* the measurement.
 
 | Tool | Pinned |
 | --- | --- |
-| argent | **0.34.0** |
-| agent-device | **0.21.40** |
-| mobile-mcp | **1.0.18** (with mobilecli 1.0.24) |
+| argent | **0.36.0** |
+| agent-device | **0.21.46** |
+| mobile-mcp | **1.0.21** (with mobilecli 1.0.25) |
 
 These are the versions the 2026-11 [edition](editions.md) records. The 2026-08 edition ran argent 0.13.0,
 0.15.0 and 0.21.0, and agent-device 0.17.6 and 0.20.10.
 
 Installing them on the bench host:
 
-- **argent** - `npm install -g @swmansion/argent@0.34.0`. Its skills and rule ship in the package.
-- **mobile-mcp** - `npm install -g @mobilenext/mobile-mcp@1.0.18`, which also installs mobilecli. Then add
+- **argent** - `npm install -g @swmansion/argent@0.36.0`. Its skills and rule ship in the package.
+- **mobile-mcp** - `npm install -g @mobilenext/mobile-mcp@1.0.21`, which also installs mobilecli. Then add
   its agent to the golden: `mobilecli agent install --device <golden udid>` while the golden is booted for
   maintenance.
-- **agent-device** - `npm install agent-device@0.21.40`, plus the `skills/` directory of
-  `callstack/agent-device` at tag `v0.21.40` copied into the installed package, with `BENCH_AGENT_DEVICE`
+- **agent-device** - `npm install agent-device@0.21.46`, plus the `skills/` directory of
+  `callstack/agent-device` at tag `v0.21.46` copied into the installed package, with `BENCH_AGENT_DEVICE`
   pointing at its `bin/agent-device.mjs`. The npm package has the CLI but not the `skills/` the harness
   stages, so without the copy it runs with no agent-device skills. A built checkout of the tag does not work
-  instead: its `package.json` says `0.21.40-dev`, which names the result cell and which the host preload,
-  verified for exactly 0.21.40, refuses
+  instead: its `package.json` says `0.21.46-dev`, which names the result cell and which the host preload,
+  verified for exactly 0.21.46, refuses
   ([harness.md](harness.md#host-preload-one-time-tool-setup-outside-the-timer)).
 
 A toolkit's version is part of the axis the site compares, not a footnote on it: a result belongs to
