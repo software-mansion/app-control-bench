@@ -282,9 +282,10 @@
   /* ---- 4. GEOMETRY ------------------------------------------------------------------------
      Only values that recur or that two components must agree on. */
   --hair:1px;               /* the hairline every border is drawn with */
-  --nav-inset:clamp(22px, 3vw, 46px); /* nav's top/side inset — hero-shell padding on the report page,
-                               explorer's site-nav padding elsewhere; one value so both navs sit at the
-                               same offset from the viewport edge */
+  --nav-inset:clamp(22px, 3vw, 46px); /* the gap between the page column and the viewport edge, and
+                               the nav's top inset */
+  --page-width:1280px;      /* the one column every page shares - header, hero, content, explorer
+                               table and footer: min(100% - 2 * --nav-inset, --page-width) */
   --bar-h:8px;              /* horizontal bar track */
   --bar-h-sm:6px;           /* the same track, in the judge-confidence row */
   --bar-min:2px;            /* a bar is never invisible */

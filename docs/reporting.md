@@ -56,7 +56,8 @@ Aggregation and rendering live in TypeScript under `web/src/`. `web/src/shared/m
 - **Comparison matrix** - completion score, model × tool, with family-grouped parent/child rows (a model's
   effort ladder collapses under its parent).
 - **Editions** - every page shows one edition, a frozen harness, OpenCode version, model roster and judge.
-  The Edition select beside the tool-version controls navigates to another edition's own prerendered pages;
+  The Edition select beside the tool-version controls switches to another edition's own prerendered page in
+  place (it fetches the page and renders its embedded payload, so the scroll position survives);
   it does not render when the export carries a single edition. Nothing on a page comes from another edition.
 - **Tool versions** - the axis is a tool *variant*, one version of one toolkit (`argent@0.15.0`), so a new
   version of a toolkit is a column beside the old one and never a replacement for it. Both pages show the

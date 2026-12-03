@@ -512,6 +512,7 @@ html:not([data-tw-fail="on"]) .onfail{display:none}
   white-space: nowrap;
 }
 .model-effort {
+  margin-left: 0.3em;
   color: var(--feedback-faint);
 }
 .btrack {
@@ -650,8 +651,7 @@ html:not([data-tw-fail="on"]) .onfail{display:none}
 /* price vs success scatter (inline SVG) */
 .scatterwrap {
   width: 100%;
-  max-width: 960px;
-  margin: 2px auto 0;
+  margin: 2px 0 0;
 }
 .scatterlegend {
   display: flex;
@@ -659,7 +659,6 @@ html:not([data-tw-fail="on"]) .onfail{display:none}
   flex-wrap: wrap;
   gap: 18px 54px;
   width: 100%;
-  max-width: 960px;
   margin: 0 0 16px;
   color: var(--mut);
   font-family: var(--mono);
@@ -2182,8 +2181,8 @@ body {
   line-height: var(--lh-body);
 }
 .wrap {
-  max-width: 1180px;
-  padding: 0 32px 80px;
+  max-width: calc(var(--page-width) + 2 * var(--nav-inset));
+  padding: 0 var(--nav-inset) 80px;
 }
 
 .site-nav {
@@ -2776,7 +2775,6 @@ body {
   letter-spacing: normal;
 }
 .section-intro p {
-  max-width: 680px;
   margin: 20px 0 0;
   color: var(--feedback-muted);
   font-size: var(--fs-12);
@@ -3631,7 +3629,6 @@ body {
   line-height: var(--lh-prose);
 }
 .method-limit-note {
-  max-width: 820px;
   margin: 32px 0 0;
   color: var(--mut);
   font-size: var(--fs-12);
@@ -3744,7 +3741,7 @@ body {
 }
 @media (max-width: 700px) {
   .wrap {
-    padding: 0 18px 52px;
+    padding: 0 var(--nav-inset) 52px;
   }
   .site-nav--benchmark {
     font-size: var(--fs-2);
@@ -3995,19 +3992,22 @@ body {
   padding-left: 0;
   padding-right: 0;
 }
+.run-explorer-page .site-nav,
+.rx-page-head,
+#run-explorer-root,
+.tm-root,
 .run-explorer-page .site-footer {
-  width: calc(100% - 64px);
-  max-width: calc(1180px - 64px);
+  /* The page column (--page-width). The explorer's .wrap spans the viewport, so each block insets
+     itself; the inset is a margin, not padding, so the header's bottom border ends with its content. */
+  width: calc(100% - 2 * var(--nav-inset));
+  max-width: var(--page-width);
   margin-left: auto;
   margin-right: auto;
+  padding-left: 0;
+  padding-right: 0;
 }
 .run-explorer-page .site-nav {
-  max-width: 1400px;
-  margin-left: auto;
-  margin-right: auto;
   padding-top: var(--nav-inset);
-  padding-left: var(--nav-inset);
-  padding-right: var(--nav-inset);
 }
 .run-explorer-page #top {
   max-width: none;
@@ -4017,9 +4017,8 @@ body {
   padding-top: 0;
 }
 .rx-page-head {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 64px 32px 26px;
+  padding-top: 64px;
+  padding-bottom: 26px;
 }
 .rx-page-head > span,
 .rx-toolbar-label,
@@ -4034,7 +4033,6 @@ body {
   letter-spacing: normal;
 }
 .rx-page-head h1 {
-  max-width: 680px;
   margin: 0;
   color: var(--feedback-ink);
   font-family: var(--grotesque);
@@ -4044,7 +4042,6 @@ body {
   line-height: 1.2;
 }
 .rx-page-head p {
-  max-width: 680px;
   margin: 20px 0 0;
   color: var(--feedback-muted);
   font-family: var(--grotesque);
@@ -4052,9 +4049,7 @@ body {
   line-height: var(--lh-prose);
 }
 #run-explorer-root {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 0 32px 56px;
+  padding-bottom: 56px;
   color: var(--rx-body);
   font-family: var(--grotesque);
 }
@@ -4962,11 +4957,6 @@ html.rx-modal-open {
   }
 }
 @media (max-width: 900px) {
-  .rx-page-head,
-  #run-explorer-root {
-    padding-left: 18px;
-    padding-right: 18px;
-  }
   .rx-frame {
     overflow: auto;
   }
@@ -4994,13 +4984,6 @@ html.rx-modal-open {
   display: none;
 }
 @media (max-width: 700px) {
-  .run-explorer-page .site-footer {
-    width: calc(100% - 36px);
-  }
-  .run-explorer-page .site-nav {
-    padding-left: 18px;
-    padding-right: 18px;
-  }
   .rx-page-head {
     padding-top: 34px;
     padding-bottom: 26px;
@@ -5643,7 +5626,7 @@ html.rx-modal-open {
     position: relative;
     z-index: var(--z-sticky);
     display: grid;
-    width: min(100%, 1520px);
+    width: min(100%, var(--page-width));
     min-height: calc(100svh - var(--nav-inset) - var(--nav-inset));
     margin: 0 auto;
     grid-template-columns: minmax(420px, 5fr) minmax(520px, 6fr);
@@ -5746,9 +5729,7 @@ html.rx-modal-open {
    already apply; what follows is only the dense tables and the hand-drawn bars this page adds.
    ============================================================================================ */
 .tm-root {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 0 32px 56px;
+  padding-bottom: 56px;
   color: var(--rx-body);
   font-family: var(--grotesque);
   font-size: var(--fs-11);
@@ -6059,4 +6040,21 @@ html.rx-modal-open {
   font-family: var(--sans);
   font-size: var(--fs-5);
   letter-spacing: 0;
+}
+
+/* Select carets. The native caret sits against the control's right border whatever the padding, so the
+   control fields draw their own chevron, with room on both sides of it. The stroke is the controls' ink
+   (#1b1b17); a background image cannot inherit currentColor. */
+.tool-version-field select,
+.rx-filterbar select,
+.qcontrols select,
+.tw-row select,
+.mobile-tool-selector select {
+  appearance: none;
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%231b1b17' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-position: right 13px center;
+  background-size: 10px 6px;
+  background-repeat: no-repeat;
+  cursor: pointer;
 }
