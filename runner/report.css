@@ -4002,15 +4002,23 @@ body {
   margin-left: auto;
   margin-right: auto;
 }
-.run-explorer-page .site-nav {
-  /* The report's header: the hero is inset by --nav-inset and its stage capped at 1520px
-     (.benchmark-stage). Match both, so the header keeps its width when the reader changes page. */
-  max-width: calc(1520px + 2 * var(--nav-inset));
+.run-explorer-page .site-nav,
+.rx-page-head,
+#run-explorer-root {
+  /* The report's column: its hero is inset by --nav-inset and its stage capped at 1520px
+     (.benchmark-stage). The header, the intro and the table all take that width, so the header and the
+     rule under it keep their width when the reader changes page. The inset is a margin, not padding:
+     padding would carry the header's bottom border out past its content. */
+  box-sizing: border-box;
+  width: calc(100% - 2 * var(--nav-inset));
+  max-width: 1520px;
   margin-left: auto;
   margin-right: auto;
+  padding-left: 0;
+  padding-right: 0;
+}
+.run-explorer-page .site-nav {
   padding-top: var(--nav-inset);
-  padding-left: var(--nav-inset);
-  padding-right: var(--nav-inset);
 }
 .run-explorer-page #top {
   max-width: none;
@@ -4020,9 +4028,8 @@ body {
   padding-top: 0;
 }
 .rx-page-head {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 64px 32px 26px;
+  padding-top: 64px;
+  padding-bottom: 26px;
 }
 .rx-page-head > span,
 .rx-toolbar-label,
@@ -4055,9 +4062,7 @@ body {
   line-height: var(--lh-prose);
 }
 #run-explorer-root {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 0 32px 56px;
+  padding-bottom: 56px;
   color: var(--rx-body);
   font-family: var(--grotesque);
 }
@@ -4965,11 +4970,6 @@ html.rx-modal-open {
   }
 }
 @media (max-width: 900px) {
-  .rx-page-head,
-  #run-explorer-root {
-    padding-left: 18px;
-    padding-right: 18px;
-  }
   .rx-frame {
     overflow: auto;
   }
@@ -4999,10 +4999,6 @@ html.rx-modal-open {
 @media (max-width: 700px) {
   .run-explorer-page .site-footer {
     width: calc(100% - 36px);
-  }
-  .run-explorer-page .site-nav {
-    padding-left: 18px;
-    padding-right: 18px;
   }
   .rx-page-head {
     padding-top: 34px;
