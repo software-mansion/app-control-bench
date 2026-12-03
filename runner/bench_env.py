@@ -199,6 +199,20 @@ def sandbox_wrap(cmd, udid):
     return [SANDBOX_EXEC, "-p", "\n".join(rules)] + list(cmd)
 
 
+# The `none` baseline's PATH after its shims: what a stock macOS shell has (/etc/paths) with Xcode's
+# command-line tools in /usr/bin, and nothing the bench host's owner installed - not /usr/local/bin and
+# not Homebrew, whose /etc/paths.d entry every login shell on the host would otherwise add. The preamble
+# promises a shell, the standard utilities and the Xcode tools; with the host's PATH the agent also got
+# whatever else that machine had, and used XcodeGen and ffmpeg (docs/history.md). OpenCode runs the
+# agent's commands in a non-login, non-interactive shell, so nothing re-adds them.
+NONE_STOCK_PATH = os.pathsep.join(("/System/Cryptexes/App/usr/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"))
+
+
+def none_path(udid=None):
+    """The whole PATH of a `none` run: its shims (none_shim_dir) in front of NONE_STOCK_PATH."""
+    return none_shim_dir(udid) + os.pathsep + NONE_STOCK_PATH
+
+
 def none_shim_dir(udid=None):
     """A PATH dir of shims for the `none` baseline. Two jobs, both about keeping the baseline's reach
     equal to one device:

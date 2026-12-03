@@ -760,7 +760,10 @@ def run_one(model_key, tool, task, force=False):
             # native device-scoped tooling only, never by driving the host mouse/keyboard. Passing the
             # clone's udid also scopes `xcrun simctl` to THIS device, so the agent cannot boot the golden
             # (which rotates its frozen session and logs out every later clone).
-            run_env["PATH"] = bench_env.none_shim_dir(udid) + os.pathsep + os.environ.get("PATH", "")
+            # And a stock PATH rather than the host's, so the agent finds what the preamble lists and not
+            # what the bench host happens to have installed (bench_env.NONE_STOCK_PATH).
+            run_env["PATH"] = bench_env.none_path(udid)
+            env["path"] = run_env["PATH"]
         try:
             reset_app(task["app"], udid)
         except RuntimeError as e:
