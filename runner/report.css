@@ -512,6 +512,7 @@ html:not([data-tw-fail="on"]) .onfail{display:none}
   white-space: nowrap;
 }
 .model-effort {
+  margin-left: 0.3em;
   color: var(--feedback-faint);
 }
 .btrack {
@@ -4002,7 +4003,9 @@ body {
   margin-right: auto;
 }
 .run-explorer-page .site-nav {
-  max-width: 1400px;
+  /* The report's header: the hero is inset by --nav-inset and its stage capped at 1520px
+     (.benchmark-stage). Match both, so the header keeps its width when the reader changes page. */
+  max-width: calc(1520px + 2 * var(--nav-inset));
   margin-left: auto;
   margin-right: auto;
   padding-top: var(--nav-inset);
@@ -6059,4 +6062,21 @@ html.rx-modal-open {
   font-family: var(--sans);
   font-size: var(--fs-5);
   letter-spacing: 0;
+}
+
+/* Select carets. The native caret sits against the control's right border whatever the padding, so the
+   control fields draw their own chevron, with room on both sides of it. The stroke is the controls' ink
+   (#1b1b17); a background image cannot inherit currentColor. */
+.tool-version-field select,
+.rx-filterbar select,
+.qcontrols select,
+.tw-row select,
+.mobile-tool-selector select {
+  appearance: none;
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%231b1b17' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-position: right 13px center;
+  background-size: 10px 6px;
+  background-repeat: no-repeat;
+  cursor: pointer;
 }

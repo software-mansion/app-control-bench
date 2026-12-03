@@ -8,7 +8,14 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 
 import type { ReportView, Tool } from '../shared/contract';
 import { COST_UNIT, fmtCoord } from '../shared/format';
-import { hasScatterData, scatterLegend, scatterSvg, type ScatterLayout } from '../shared/scatter';
+import {
+  canLogScale,
+  hasScatterData,
+  scatterLegend,
+  scatterSvg,
+  type PriceScale,
+  type ScatterLayout,
+} from '../shared/scatter';
 import { SectionHeader } from '../ui/Chrome';
 import { ProviderLogo } from '../ui/ProviderLogo';
 
@@ -79,11 +86,13 @@ export function CostEfficiencyPlot({ view, tools }: { view: ReportView; tools: T
   const tipSizeRef = useRef<TipSize | null>(null);
   const tipFrameRef = useRef<number | null>(null);
   const layout = useScatterLayout();
+  const [scale, setScale] = useState<PriceScale>('log');
 
   const geometry = useMemo(
-    () => scatterSvg(view.scatter.points, tools, layout),
-    [view.scatter, tools, layout],
+    () => scatterSvg(view.scatter.points, tools, layout, scale),
+    [view.scatter, tools, layout, scale],
   );
+  const logAvailable = useMemo(() => canLogScale(view.scatter.points), [view.scatter.points]);
   const legend = useMemo(() => scatterLegend(view.scatter.points, tools), [view.scatter.points, tools]);
 
   // Tooltip coordinates are transient: move the DOM node at most once per animation frame without
@@ -271,6 +280,28 @@ export function CostEfficiencyPlot({ view, tools }: { view: ReportView; tools: T
                 ))}
             </div>
           </div>
+          {logAvailable && (
+            <div class="scatterlegend-group">
+              <span class="scatterlegend-title">Price:</span>
+              <div class="scatterlegend-items" role="group" aria-label="Price axis scale">
+                {(['log', 'linear'] as const).map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    class="scatterlegend-item"
+                    aria-pressed={geometry.scale === option ? 'true' : 'false'}
+                    onClick={(e) => {
+                      // Not a filter: keep the click away from the section's selection handler.
+                      e.stopPropagation();
+                      setScale(option);
+                    }}
+                  >
+                    {option === 'log' ? 'Log' : 'Linear'}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
         <section class="panel">
           <div class="scatterwrap">
@@ -300,7 +331,7 @@ export function CostEfficiencyPlot({ view, tools }: { view: ReportView; tools: T
               <line class="sax-l" x1={margin.left} y1={margin.top} x2={margin.left} y2={axisBottom} />
               <line class="sax-l" x1={margin.left} y1={axisBottom} x2={axisRight} y2={axisBottom} />
               <text class="sax" x={Math.round(margin.left + plot.width / 2)} y={height - 9} text-anchor="middle">
-                avg price per {COST_UNIT}
+                avg price per {COST_UNIT}{geometry.scale === 'log' ? ' (log scale)' : ''}
               </text>
               <text
                 class="sax"

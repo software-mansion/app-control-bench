@@ -89,7 +89,9 @@ edition that has a scored run, so an edition that has only just started recordin
 page with an empty table.
 
 Each edition is prerendered to its own copy of the pages: the default one at the site root, every other
-under `/e/<id>/`. The **Edition** control beside the tool-version selects navigates between them. Model
+under `/e/<id>/`. The **Edition** control beside the tool-version selects moves between them without a reload: it
+fetches the other edition's copy of the page and renders the payload embedded in it, and the address bar
+follows (`useEditionPages` in `web/src/ui/Editions.tsx`). Model
 list, tool versions, every average and the run explorer are those of the selected edition; a run from
 another edition cannot appear, because it is not in the page's data.
 

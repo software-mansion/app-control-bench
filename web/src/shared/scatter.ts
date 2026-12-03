@@ -529,6 +529,31 @@ export function niceTicks(mx: number, n = 5): number[] {
   return ticks;
 }
 
+/** How the price axis maps prices: evenly, or by order of magnitude. */
+export type PriceScale = 'log' | 'linear';
+
+/**
+ * Log-axis ticks from `lo` to `hi`: 1, 2 and 5 of every decade in between, so a range spanning two
+ * decades still gets ticks at round prices.
+ */
+export function logTicks(lo: number, hi: number): number[] {
+  if (!(lo > 0) || !(hi > lo)) return [];
+  const ticks: number[] = [];
+  for (let decade = Math.floor(Math.log10(lo)); decade <= Math.ceil(Math.log10(hi)); decade++) {
+    for (const m of [1, 2, 5]) {
+      const value = Number((m * 10 ** decade).toPrecision(6));
+      if (value >= lo && value <= hi) ticks.push(value);
+    }
+  }
+  return ticks;
+}
+
+/** Whether every plotted price can go on a log axis: a free run has no logarithm. */
+export function canLogScale(points: readonly ScatterPoint[]): boolean {
+  const plotted = points.filter(isPlotted);
+  return plotted.length > 0 && plotted.every((point) => point.price > 0);
+}
+
 /** A point that has both coordinates and can therefore be drawn. */
 type PlottedPoint = ScatterPoint & { price: number; completion: number };
 
@@ -602,8 +627,8 @@ export type ScatterGeometry = {
   margin: { left: number; right: number; top: number; bottom: number };
   /** The plot area inside the margins. */
   plot: { x: number; y: number; width: number; height: number };
-  /** The x domain's upper bound; `X(price) = plot.x + (price / axisMax) * plot.width`. */
-  axisMax: number;
+  /** The scale actually drawn: `log` falls back to `linear` when a price is free (see `canLogScale`). */
+  scale: PriceScale;
   xTicks: Array<{ value: number; x: number; label: string }>;
   yTicks: Array<{ value: number; y: number; label: string }>;
 } & ScatterLayer;
@@ -615,11 +640,15 @@ export type ScatterGeometry = {
  * overshoots to a whole step, which donated up to a quarter of the plot width to empty space and
  * squeezed the cluster into the left edge. Ticks are whatever round values still fit.
  *
+ * On the log scale (the default) the domain runs from just below the cheapest point to just above the
+ * priciest. Prices span more than a decade (a tool run against a no-tool run), and on a linear axis
+ * the tool runs bunch up against the left edge.
  */
 export function scatterSvg(
   points: readonly ScatterPoint[],
   tools: readonly Tool[],
   layout: ScatterLayout = 'desktop',
+  requestedScale: PriceScale = 'log',
 ): ScatterGeometry {
   const plotted = points.filter(isPlotted);
   const canvas = SCATTER_CANVASES[layout];
@@ -628,8 +657,21 @@ export function scatterSvg(
   const ph = height - margin.top - margin.bottom;
 
   const maxPrice = plotted.reduce((max, point) => (point.price > max ? point.price : max), 0);
-  const axisMax = maxPrice * 1.04 || 1;
-  const X = (price: number): number => margin.left + (price / axisMax) * pw;
+  const scale: PriceScale = requestedScale === 'log' && canLogScale(points) ? 'log' : 'linear';
+  let X: (price: number) => number;
+  let tickValues: number[];
+  if (scale === 'log') {
+    const minPrice = plotted.reduce((min, point) => (point.price < min ? point.price : min), Infinity);
+    // A single price, or several equal ones, still needs a domain of some width.
+    const lo = Math.log10(minPrice) - 0.08;
+    const hi = Math.log10(maxPrice) + 0.08;
+    X = (price: number): number => margin.left + ((Math.log10(price) - lo) / (hi - lo)) * pw;
+    tickValues = logTicks(10 ** lo, 10 ** hi);
+  } else {
+    const axisMax = maxPrice * 1.04 || 1;
+    X = (price: number): number => margin.left + (price / axisMax) * pw;
+    tickValues = niceTicks(maxPrice).filter((value) => value <= axisMax);
+  }
   const Y = (score: number): number => margin.top + (1 - score) * ph;
 
   const marks = toolMarks(tools);
@@ -650,10 +692,8 @@ export function scatterSvg(
     height,
     margin,
     plot: { x: margin.left, y: margin.top, width: pw, height: ph },
-    axisMax,
-    xTicks: niceTicks(maxPrice)
-      .filter((value) => value <= axisMax)
-      .map((value) => ({ value, x: X(value), label: fmtCostTick(value) })),
+    scale,
+    xTicks: tickValues.map((value) => ({ value, x: X(value), label: fmtCostTick(value) })),
     yTicks: [0, 0.25, 0.5, 0.75, 1.0].map((value) => ({
       value,
       y: Y(value),

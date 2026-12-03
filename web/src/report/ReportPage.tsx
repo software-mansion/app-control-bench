@@ -168,7 +168,9 @@ function ModelEffortLabel({ model }: { model: Model }) {
   return (
     <>
       {model.label.slice(0, -effortSuffix.length)}
-      <span class="model-effort">{effortSuffix}</span>
+      {/* The gap is a margin, not the suffix's leading space: inside a flex row (the leaderboard's
+          .rank-model) a flex item's leading whitespace is dropped. */}
+      <span class="model-effort">{effortSuffix.trimStart()}</span>
     </>
   );
 }
