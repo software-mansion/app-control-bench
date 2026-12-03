@@ -2183,8 +2183,8 @@ body {
   line-height: var(--lh-body);
 }
 .wrap {
-  max-width: 1180px;
-  padding: 0 32px 80px;
+  max-width: calc(var(--page-width) + 2 * var(--nav-inset));
+  padding: 0 var(--nav-inset) 80px;
 }
 
 .site-nav {
@@ -3745,7 +3745,7 @@ body {
 }
 @media (max-width: 700px) {
   .wrap {
-    padding: 0 18px 52px;
+    padding: 0 var(--nav-inset) 52px;
   }
   .site-nav--benchmark {
     font-size: var(--fs-2);
@@ -3999,14 +3999,12 @@ body {
 .run-explorer-page .site-nav,
 .rx-page-head,
 #run-explorer-root,
+.tm-root,
 .run-explorer-page .site-footer {
-  /* The report's column: its hero is inset by --nav-inset and its stage capped at 1520px
-     (.benchmark-stage). The header, the intro, the table and the footer all take that width, so the header and the
-     rule under it keep their width when the reader changes page. The inset is a margin, not padding:
-     padding would carry the header's bottom border out past its content. */
-  box-sizing: border-box;
+  /* The page column (--page-width). The explorer's .wrap spans the viewport, so each block insets
+     itself; the inset is a margin, not padding, so the header's bottom border ends with its content. */
   width: calc(100% - 2 * var(--nav-inset));
-  max-width: 1520px;
+  max-width: var(--page-width);
   margin-left: auto;
   margin-right: auto;
   padding-left: 0;
@@ -5634,7 +5632,7 @@ html.rx-modal-open {
     position: relative;
     z-index: var(--z-sticky);
     display: grid;
-    width: min(100%, 1520px);
+    width: min(100%, var(--page-width));
     min-height: calc(100svh - var(--nav-inset) - var(--nav-inset));
     margin: 0 auto;
     grid-template-columns: minmax(420px, 5fr) minmax(520px, 6fr);
@@ -5737,9 +5735,7 @@ html.rx-modal-open {
    already apply; what follows is only the dense tables and the hand-drawn bars this page adds.
    ============================================================================================ */
 .tm-root {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 0 32px 56px;
+  padding-bottom: 56px;
   color: var(--rx-body);
   font-family: var(--grotesque);
   font-size: var(--fs-11);
