@@ -127,7 +127,7 @@ export function ToolVersionFields({
                 {versionOption(variant)}
               </option>
             ))}
-            <option value={ALL_VERSIONS}>all versions</option>
+            <option value={ALL_VERSIONS}>All versions</option>
           </select>
         </label>
       ))}

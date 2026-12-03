@@ -22,8 +22,6 @@
 // that success is worth 1.0.
 
 import type {
-  BarItem,
-  BreakdownPanel,
   GradedVerdict,
   LeaderRow,
   MatrixCell,
@@ -32,14 +30,12 @@ import type {
   ReportView,
   RunCell,
   RunIndex,
-  ScatterPoint,
   ScoringPolicy,
   StaleStat,
   Stat,
   Tool,
   Verdict,
 } from './contract';
-import { COST_UNIT, toolVariantLabels } from './format';
 
 /** Everything the aggregates need beyond the cells themselves. */
 type Policy = {
@@ -71,7 +67,7 @@ function stat(sum: number, n: number): Stat {
   return n ? { value: sum / n, n } : NO_STAT;
 }
 
-/** Mean score over graded runs -> (mean|null, n). `report.py:194`. */
+/** Mean score over graded runs -> (mean|null, n). */
 function grade(cells: readonly RunCell[], policy: Policy, include = eligible): Stat {
   let sum = 0;
   let n = 0;
@@ -125,7 +121,7 @@ function fallbackChain(tools: readonly Tool[], toolId: string, visible: Readonly
 }
 
 /**
- * Verdict histogram. `report.py:202`. Counts every non-null verdict, `error` included — it is out of the
+ * Verdict histogram. Counts every non-null verdict, `error` included — it is out of the
  * grade denominator but must remain countable, or an API-flaked judge run disappears from the page.
  */
 function verdictDistribution(cells: readonly RunCell[], policy: Policy): Record<string, number> {
@@ -137,10 +133,24 @@ function verdictDistribution(cells: readonly RunCell[], policy: Policy): Record<
 }
 
 /**
- * Mean wall time over SUCCESS runs only — "how long the model takes when it actually succeeds".
- * `report.py:214`. A successful run missing `wallSeconds` still counts, contributing 0, exactly as
- * Python's `r["meta"].get("wall_s") or 0.0` did. (`TOGGLE_JS.atime` dropped such runs from the
- * denominator instead; Python is authoritative.)
+ * Mean wall time over the same run set the completion score and cost use — failures, partials and
+ * timeouts included — so a configuration's time, cost and score describe the same runs. A run with no
+ * `wallSeconds` is left out of the denominator rather than counted as instant.
+ */
+function avgTime(cells: readonly RunCell[], policy: Policy): Stat {
+  let sum = 0;
+  let n = 0;
+  for (const cell of cells) {
+    if (!eligible(cell, policy) || !isGraded(cell.verdict, policy) || cell.wallSeconds === null) continue;
+    sum += cell.wallSeconds;
+    n += 1;
+  }
+  return stat(sum, n);
+}
+
+/**
+ * Mean wall time over SUCCESS runs only — "how long it takes when it works". Shown
+ * only as hover text beside `avgTime` now: on its own it flattered configurations that fail slowly.
  */
 function avgTimeSuccess(cells: readonly RunCell[], policy: Policy): Stat {
   let sum = 0;
@@ -154,8 +164,21 @@ function avgTimeSuccess(cells: readonly RunCell[], policy: Policy): Stat {
 }
 
 /**
+ * Wilson score interval at 95% for a proportion `p` of `n` trials, clamped to [0, 1]. Unlike the
+ * normal approximation it does not collapse to zero width at 0% or 100%, where most of these scores sit.
+ */
+export function wilson(p: number, n: number): [number, number] {
+  if (n <= 0) return [0, 1];
+  const z = 1.959963984540054;
+  const z2 = z * z;
+  const centre = (p + z2 / (2 * n)) / (1 + z2 / n);
+  const half = (z / (1 + z2 / n)) * Math.sqrt((p * (1 - p)) / n + z2 / (4 * n * n));
+  return [Math.max(0, centre - half), Math.min(1, centre + half)];
+}
+
+/**
  * Mean run cost in USD over the same run set the completion score uses, so a model's price and its
- * success rate line up. `report.py:229`, plus the two corrections described at the top of this file.
+ * success rate line up, with the two corrections described at the top of this file.
  * Runs with no cost data are skipped; local/free models average to $0.
  */
 function avgPrice(cells: readonly RunCell[], policy: Policy): Stat {
@@ -169,7 +192,7 @@ function avgPrice(cells: readonly RunCell[], policy: Policy): Stat {
   return stat(sum, n);
 }
 
-/** `[base, members]` in first-appearance order. `report.py:69`, but grouping on the exporter's `base`. */
+/** `[base, members]` in first-appearance order, grouping on the exporter's `base`. */
 export function modelGroups(models: readonly Model[]): Array<[string, Model[]]> {
   const groups: Array<[string, Model[]]> = [];
   const index = new Map<string, number>();
@@ -194,19 +217,6 @@ function groupBy<T>(items: readonly T[], key: (item: T) => string): Map<string, 
     else out.set(k, [item]);
   }
   return out;
-}
-
-/** Fastest/cheapest first, "n/a" last. The order `cost_bars`/`time_bars` published. `report.py:271`. */
-function sortBars(items: BarItem[]): BarItem[] {
-  return items
-    .map((item, i) => ({ item, i }))
-    .sort(
-      (a, b) =>
-        Number(a.item.value === null) - Number(b.item.value === null) ||
-        (a.item.value ?? 0) - (b.item.value ?? 0) ||
-        a.i - b.i,
-    )
-    .map((entry) => entry.item);
 }
 
 /**
@@ -259,11 +269,15 @@ export function deriveReportView(runIndex: RunIndex, visibleToolIds?: readonly s
       if (completion.value === null) continue;
       // The composition bar is drawn from graded verdicts only, so `error` gets no segment.
       const pairDistribution = verdictDistribution(pair, policy);
+      const [completionLow, completionHigh] = wilson(completion.value, completion.n);
       leaders.push({
         modelId: model.id,
         toolId,
         completion: completion.value,
-        avgSeconds: avgTimeSuccess(pair, policy).value,
+        completionLow,
+        completionHigh,
+        avgSeconds: avgTime(pair, policy).value,
+        avgSecondsSuccess: avgTimeSuccess(pair, policy).value,
         avgPrice: avgPrice(pair, policy).value,
         n: completion.n,
         distribution: {
@@ -312,7 +326,7 @@ export function deriveReportView(runIndex: RunIndex, visibleToolIds?: readonly s
     }
   }
 
-  // report.py:2237 — `hero_max`, the heat denominator: the top per-(model, tool) score.
+  // `hero_max`, the heat denominator: the top per-(model, tool) score.
   let matrixMax = 0;
   for (const model of models) {
     for (const toolId of toolIds) {
@@ -343,10 +357,10 @@ export function deriveReportView(runIndex: RunIndex, visibleToolIds?: readonly s
     return { kind, family, modelId, label, base, cells: cells_ };
   };
 
-  // report.py:2252-2263. A family with several effort variants gets an aggregate parent row plus one
+  // A family with several effort variants gets an aggregate parent row plus one
   // child row per variant; a lone model is a single parent row. `modelId` is set only on that lone row —
   // it is the only row standing for exactly one model whose label carries a model logo. A multi-variant
-  // parent also shows a mark in `report.py`, but that is the FAMILY's mark, and `family` supplies it;
+  // parent showed a mark in the retired report.py, but that is the FAMILY's mark, and `family` supplies it;
   // child rows (`<th class="rh sub">`) carry no mark at all.
   const rows: MatrixRow[] = [];
   for (const [base, members] of modelGroups(models)) {
@@ -362,79 +376,6 @@ export function deriveReportView(runIndex: RunIndex, visibleToolIds?: readonly s
     }
   }
 
-  // A bar is named by its toolkit, and by its version too only where the page is showing more than
-  // one version of that toolkit — otherwise two bars would read "argent" and mean different builds.
-  const toolBarLabel = toolVariantLabels(tools);
-
-  const breakdowns: BreakdownPanel[] = [
-    {
-      title: `Cost per ${COST_UNIT} by model`,
-      kind: 'cost',
-      items: sortBars(
-        models.map((model) => ({
-          label: model.label,
-          ...avgPrice(modelCells(model.id), policy),
-          modelId: model.id,
-        })),
-      ),
-      compact: false,
-    },
-    {
-      title: `Cost per ${COST_UNIT} by tool`,
-      kind: 'cost',
-      items: sortBars(
-        tools.map((tool) => ({
-          label: toolBarLabel(tool.id),
-          ...avgPrice(toolCells(tool.id), policy),
-          modelId: null,
-        })),
-      ),
-      compact: true,
-    },
-    {
-      title: 'Time by model',
-      kind: 'time',
-      items: sortBars(
-        models.map((model) => ({
-          label: model.label,
-          ...avgTimeSuccess(modelCells(model.id), policy),
-          modelId: model.id,
-        })),
-      ),
-      compact: false,
-    },
-    {
-      title: 'Time by tool',
-      kind: 'time',
-      items: sortBars(
-        tools.map((tool) => ({
-          label: toolBarLabel(tool.id),
-          ...avgTimeSuccess(toolCells(tool.id), policy),
-          modelId: null,
-        })),
-      ),
-      compact: true,
-    },
-  ];
-
-  // One point per (model, tool) — a model's argent / agent-device / no-tool runs are separate dots,
-  // never collapsed. `n` is the graded count, so it matches the completion the dot is plotted at.
-  const scatterPoints = (models: readonly Model[]): ScatterPoint[] =>
-    models.flatMap((model) =>
-      tools.map((tool) => {
-        const pair = pairCells(model.id, tool.id);
-        const completion = grade(pair, policy);
-        return {
-          label: model.label,
-          toolId: tool.id,
-          price: avgPrice(pair, policy).value,
-          completion: completion.value,
-          n: completion.n,
-          family: model.provider ?? '',
-        };
-      }),
-    );
-
   return {
     scoringWeights: scoring.weights,
     baselineToolId: scoring.baselineToolId,
@@ -442,7 +383,6 @@ export function deriveReportView(runIndex: RunIndex, visibleToolIds?: readonly s
     scoredCount,
     verdictDistribution: dist,
     leaders,
-    best: leaders[0] ?? null,
     toolScores,
     modelScores,
     baseline,
@@ -454,10 +394,6 @@ export function deriveReportView(runIndex: RunIndex, visibleToolIds?: readonly s
       // `toolScores`' stats, except that a column with no current run falls back like any matrix cell.
       overallRow: toolIds.map((toolId) => column(runIndex.cells, toolId)),
       max: matrixMax,
-    },
-    breakdowns,
-    scatter: {
-      points: scatterPoints(models),
     },
   };
 }

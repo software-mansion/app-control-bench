@@ -131,8 +131,8 @@ def current_harness():
 def test_harness_stamp():
     here = os.path.dirname(os.path.abspath(__file__))
     cur = current_harness()
-    # judge, report and report_data fall back to a literal copy when importing bench fails
-    for name in ("judge.py", "report.py", "report_data.py"):
+    # judge and report_data fall back to a literal copy when importing bench fails
+    for name in ("judge.py", "report_data.py"):
         src = open(os.path.join(here, name)).read()
         copy = re.search(r'^\s+(?:CUR|CURRENT)_HARNESS = "([^"]+)"', src, re.M).group(1)
         check(f"harness: {name}'s fallback is bench.HARNESS", copy == cur, f"{copy} != {cur}")

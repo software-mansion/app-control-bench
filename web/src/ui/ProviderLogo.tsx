@@ -1,9 +1,9 @@
-// Model-provider brand marks, ported from `PROVIDER_LOGOS` in runner/logos.py. Real JSX — no
+// Model-provider brand marks, first ported from `PROVIDER_LOGOS` in the retired runner/logos.py. Real JSX — no
 // dangerouslySetInnerHTML, per docs/report-frontend-contract.md:298: every path below is a first-class
 // element, not a trusted-HTML string.
 //
-// `ProviderLogo` reproduces what `mlogo()` emits today (runner/report.py:89-93): the mark wrapped in
-// <span class="mlogo fam-{provider}">, or nothing for an unknown/null provider (`mlogo()` returns '').
+// `ProviderLogo` reproduces what the retired report.py's `mlogo()` emitted: the mark wrapped in
+// <span class="mlogo fam-{provider}">, or nothing for an unknown or null provider.
 // The fam-* class is load-bearing — it tints the mark to the provider's hue via the `.mlogo` rules in
 // runner/report.css, the same class the scatter dots carry so one model is one colour everywhere.
 

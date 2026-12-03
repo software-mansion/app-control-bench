@@ -40,8 +40,7 @@ Four invariants this file is structured around:
 No `<script>` escaping happens here: nothing this exporter writes becomes markup. That obligation lives
 in serializeInlineJson() on the Node side, at the one boundary where a payload is pasted into HTML.
 
-Branch note: this module must stay byte-identical between the public and internal branches, exactly as
-report.py does. Only the `bench_models` import and the BENCH_PUBLIC env var may differ. No
+Branch note: this module must stay byte-identical between the public and internal branches. Only the `bench_models` import and the BENCH_PUBLIC env var may differ. No
 branch-conditional code.
 """
 import argparse
@@ -67,7 +66,7 @@ except Exception:
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCHEMA_VERSION = 4
 
-# ---- roster helpers (lifted from report.py:49-97, semantics unchanged) ---------------------------
+# ---- roster helpers (lifted from the retired report.py, semantics unchanged) ---------------------------
 PUBLIC = os.environ.get("BENCH_PUBLIC") == "1"    # public view: hide internal models entirely
 TOOLKITS = ["argent", "agent-device", "mobile-mcp", "none"]
 TLABEL = {"none": "no tool"}                      # display label for a tool key (else the key itself)
@@ -508,7 +507,7 @@ def gather(results_dir=None, edition=None, rows=None, current=True):
     rows = {k: v for k, v in rows.items() if k[2] in tmap}
     models = shown_models(rows, None if edition is None else (edition.get("models") or []) if current else [])
     # Optional model filter (env): REPORT_MODELS=gpt_low,gpt_high restricts the export to exactly those.
-    # Carried over verbatim from report.py:2486-2489, `or keep` fallback included, because this migration
+    # Carried over verbatim from the retired report.py, `or keep` fallback included, because this migration
     # is parity-only.
     #
     # KNOWN GATE HOLE, deliberately preserved: shown_models() only ever drops internal models, so the

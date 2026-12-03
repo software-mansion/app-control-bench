@@ -1,7 +1,6 @@
 // The single boundary at which a payload becomes markup.
 //
-// Everything runner/report_data.py writes is fetched or read as JSON, never pasted into HTML, so
-// `report.py`'s `script_safe` (2352) is dropped there. Only the prerenderer embeds a payload in a
+// Everything runner/report_data.py writes is fetched or read as JSON, never pasted into HTML. Only the prerenderer embeds a payload in a
 // `<script>` tag — `ReportInitial` on the report page, `RunIndex` on the explorer — and this is the one
 // function it uses to do it.
 

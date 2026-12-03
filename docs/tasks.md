@@ -39,8 +39,8 @@ python3 runner/bench.py --list    # the runnable set - the number to trust
 ## Navigation categories
 
 `nav_category` is the intended breakdown axis and every task carries one, but **nothing consumes it yet**:
-`bench.py` records it in each run's `meta.json` and `report.py` never reads it. The report's only
-task-shaped control is the per-task grid's `type` filter, which pivots on `kind`.
+`bench.py` records it in each run's `meta.json` and the report never reads it. The site's only
+task-shaped control is the run explorer's App suite filter.
 
 | Category | Count |
 | --- | --- |

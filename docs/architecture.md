@@ -16,7 +16,7 @@ everything else constant, and score the final screen.
 
 The headline deliverable is **argent vs agent-device**, broken down by model and by app. Every task also
 carries a **navigation category**, stamped into each run's `meta.json` - that is the intended third axis, but
-`report.py` does not render it yet. The `none` cell is the control: the same agent with no device-control
+the report does not render it yet. The `none` cell is the control: the same agent with no device-control
 tool at all, so the report can state how much the specialised tools actually add rather than just ranking
 them against each other.
 

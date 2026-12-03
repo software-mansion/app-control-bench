@@ -72,8 +72,16 @@ SKIP_DIRS = {"node_modules", "__pycache__", "dist", ".vite", ".vite-ssr"}
 
 def scan(path):
     bad = []
+    in_font_face = False
     with open(path, encoding="utf-8") as f:
         for n, line in enumerate(f, 1):
+            # An @font-face block declares a font file (its family name and weight range), not a style
+            # value, so its descriptors are not checked.
+            if "@font-face" in line:
+                in_font_face = True
+            if in_font_face:
+                in_font_face = "}" not in line
+                continue
             if ALLOW.search(line):
                 continue
             for label, rx in RULES:

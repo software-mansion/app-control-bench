@@ -205,7 +205,7 @@ type RunIndex = {
 };
 ```
 
-`provider` is the provider identity used for colour and logo selection. `base` is the model-family identity used for parent/child matrix grouping and scatter connector series. They are distinct. `effortRank` preserves the ordering used by matrix children and effort-ladder scatter connectors.
+`provider` is the provider identity used for colour and logo selection. `base` is the model-family identity used for parent/child matrix grouping, the efficiency chart's marker shape and its effort-ladder lines. They are distinct. `effortRank` preserves the ordering used by matrix children and the efficiency chart's effort ladders (the highest effort is drawn filled).
 
 `nav_category` is intentionally absent: it is not currently rendered by `report.py`, so adding it is new report scope rather than migration work.
 
@@ -273,7 +273,7 @@ type ReportInitial = {
 };
 ```
 
-`ReportView` is the result of `deriveReportView(runIndex, defaultToolIds)` during prerendering — the default tool versions, one per toolkit. `Provenance` includes the generated timestamp, judge line, target-app versions, and, per toolkit, **every** version the export carries: the footer states what the data covers, not what is on screen.
+`ReportView` is the result of `deriveReportView(runIndex, defaultToolIds)` during prerendering — the default tool versions, one per toolkit. `Provenance` includes the generated timestamp, judge line, target-app versions, and, per toolkit, **every** version the export carries: the footer states what the data covers, not what is on screen. The footer splits `editionLine` and `judgeLine` on " · " into labelled facts (Edition, Harness, Agent, Judge, Device), so keep each part in `runner/report_data.py` as "<word> <value>".
 
 ## Telemetry resource (internal only)
 
@@ -340,12 +340,12 @@ Version **4** is editions: resources moved under `data/v1/editions/<id>/`, and `
 AppShell
 ├─ ThemeProvider                 localStorage and CSS-token preferences only
 ├─ ReportPage                    renders the view for the selected tool versions
-│  ├─ Hero / Findings
-│  ├─ Leaderboard
+│  ├─ Hero
+│  ├─ MetricStrip                completion, time and cost charts over every configuration
 │  │  └─ ToolVersionFields        per-toolkit version select; governs every number below it
+│  ├─ Leaderboard
 │  ├─ ComparisonMatrix
-│  ├─ Breakdowns
-│  ├─ CostEfficiencyPlot
+│  ├─ EfficiencyPlot             completion against cost or time, from ReportView.leaders
 │  └─ Methodology
 │     (OutcomeAtlas is DEFERRED — not shipped in the migration; see below)
 └─ ExplorerPage                  owns filters, focus set, and URL selection
@@ -378,7 +378,9 @@ The Node prerender build calls it for every eligible model. The browser uses the
 
 - stale runs and annulled tasks are excluded, except that a matrix cell or footer with no current run grades the newest older result instead (its own stale runs, else a hidden older version of its toolkit) and is flagged `stale`, with `staleToolId` naming any borrowed version;
 - `error` is excluded because it is not in `gradedVerdicts`;
-- the no-tool baseline is included in both cost and successful-run-time comparisons.
+- time, cost and completion share one run set per configuration: every graded run, failures and timeouts included (`LeaderRow.avgSeconds`). The success-only mean survives as `avgSecondsSuccess`, for hover text only, and a run with no wall time is left out of the time mean rather than counted as instant;
+- each `LeaderRow` carries an approximate 95% interval on completion (`completionLow`/`completionHigh`, Wilson score interval over `n` runs, a partial counting as half a success);
+- the no-tool baseline is included in completion, time and cost.
 
 Unit-test the TypeScript derivation with focused TypeScript fixtures. There is no Python ↔ TypeScript aggregate conformance suite because there is no second aggregate implementation to compare.
 

@@ -1,6 +1,5 @@
-// Display formatters. The one port of `pct` (runner/report.py:210) and `fmt_time` (222), replacing those
-// plus their `TOGGLE_JS` twins `pct`/`ft` (1372, 1373). `fmt_price` (238) printed dollars per run, which
-// rounds to "$0.00" once a run costs under half a cent; `fmtCost` prints dollars per 1,000 tasks instead.
+// Display formatters, first ported from the retired runner/report.py. Its `fmt_price` printed dollars
+// per run, which rounds to "$0.00" once a run costs under half a cent; `fmtCost` prints dollars per 1,000 tasks instead.
 //
 // Python and the old browser twins do not agree, and the disagreement is visible in published numbers:
 // Python rounds a float by its EXACT binary value, half-to-even, while `Math.round` and `toFixed` both
@@ -82,7 +81,7 @@ export function pct1(p: number | null | undefined): string {
 
 /**
  * Seconds as `"12s"` / `"3m 07s"` / `"3m"` — the minutes form zero-pads its seconds, and drops the
- * seconds part entirely on a whole minute. (`report.py`'s `fmt_time` still writes `"3m 00s"` there.)
+ * seconds part entirely on a whole minute.
  */
 export function fmtTime(s: number | null | undefined): string {
   if (s === null || s === undefined) return 'n/a';
@@ -128,14 +127,17 @@ export function fmtCostPerRun(perRun: number | null | undefined): string {
   return `${dollars(perRun, 4)} per run`;
 }
 
-/** One-decimal SVG coordinate, matching the precision `report.py` writes into its markup. */
+/** One-decimal SVG coordinate, matching the precision the retired report.py wrote. */
 export function fmtCoord(n: number): string {
   return pyFixed(n, 1);
 }
 
-/** `"gpt-5.4-mini (high)"` / bare `"gpt-5.4-mini"` when there is no effort level. Matches Python's `mlabel()`. */
+/**
+ * `"gpt-5.4-mini high"` / bare `"gpt-5.4-mini"`: the plain-text form of `ModelLabel`, for aria labels,
+ * titles and search, where the muted effort cannot be drawn. Never brackets, so text matches the page.
+ */
 export function modelEffortLabel(base: string, effort: string | null): string {
-  return effort ? `${base} (${effort})` : base;
+  return effort ? `${base} ${effort}` : base;
 }
 
 /**
