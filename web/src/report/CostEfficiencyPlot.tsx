@@ -7,7 +7,7 @@ import { Fragment } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 
 import type { ReportView, Tool } from '../shared/contract';
-import { fmtCoord } from '../shared/format';
+import { COST_UNIT, fmtCoord } from '../shared/format';
 import { hasScatterData, scatterLegend, scatterSvg, type ScatterLayout } from '../shared/scatter';
 import { SectionHeader } from '../ui/Chrome';
 import { ProviderLogo } from '../ui/ProviderLogo';
@@ -204,7 +204,7 @@ export function CostEfficiencyPlot({ view, tools }: { view: ReportView; tools: T
     <section class="efficiency-section" id="efficiency">
       <SectionHeader
         title="Cost efficiency"
-        explain="Average price per task vs completion score, both over every judged run - failures included, so a model that fails cheaply is not flattered. Colour identifies the model, shape the tool; higher and cheaper is better."
+        explain="Average price per 1,000 tasks vs completion score, both over every judged run - failures included, so a model that fails cheaply is not flattered. Colour identifies the model, shape the tool; higher and cheaper is better."
       />
       <div
         id="stat-scatter"
@@ -279,7 +279,7 @@ export function CostEfficiencyPlot({ view, tools }: { view: ReportView; tools: T
               class={`scatter scatter--${layout}`}
               preserveAspectRatio="xMidYMid meet"
               role="group"
-              aria-label="price per task vs completion score by model and tool"
+              aria-label="price per 1,000 tasks vs completion score by model and tool"
             >
               {geometry.yTicks.map((tick) => (
                 <g key={`y${tick.value}`}>
@@ -300,7 +300,7 @@ export function CostEfficiencyPlot({ view, tools }: { view: ReportView; tools: T
               <line class="sax-l" x1={margin.left} y1={margin.top} x2={margin.left} y2={axisBottom} />
               <line class="sax-l" x1={margin.left} y1={axisBottom} x2={axisRight} y2={axisBottom} />
               <text class="sax" x={Math.round(margin.left + plot.width / 2)} y={height - 9} text-anchor="middle">
-                avg price per task
+                avg price per {COST_UNIT}
               </text>
               <text
                 class="sax"

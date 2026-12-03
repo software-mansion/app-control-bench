@@ -19,7 +19,7 @@
 // everywhere on the page.
 
 import type { ScatterPoint, Tool } from './contract';
-import { fmtCoord, fmtPrice, pct, toolVariantLabels } from './format';
+import { COST_UNIT, fmtCoord, fmtCost, fmtCostPerRun, fmtCostTick, pct, toolVariantLabels } from './format';
 
 export type ScatterLayout = 'desktop' | 'compact' | 'phone';
 
@@ -492,7 +492,7 @@ export function scatterLayer(
       cx: dot.cx,
       cy: dot.cy,
       tip:
-        dot.label + ' / ' + label + '; ' + fmtPrice(dot.price) + ' per task; ' +
+        dot.label + ' / ' + label + '; ' + fmtCost(dot.price) + ' per ' + COST_UNIT + ' (' + fmtCostPerRun(dot.price) + '); ' +
         pct(dot.completion) + ' completion; n=' + dot.n,
       ariaLabel: 'Select ' + base + ' × ' + label,
     };
@@ -653,7 +653,7 @@ export function scatterSvg(
     axisMax,
     xTicks: niceTicks(maxPrice)
       .filter((value) => value <= axisMax)
-      .map((value) => ({ value, x: X(value), label: fmtPrice(value) })),
+      .map((value) => ({ value, x: X(value), label: fmtCostTick(value) })),
     yTicks: [0, 0.25, 0.5, 0.75, 1.0].map((value) => ({
       value,
       y: Y(value),

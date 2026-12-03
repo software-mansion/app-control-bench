@@ -75,7 +75,11 @@ Aggregation and rendering live in TypeScript under `web/src/`. `web/src/shared/m
   table, and scatter also keep the baseline.
   The panel titles are just `completion score` / `avg time / task`: the top pair is labelled with tool names and
   the bottom with model names, so a `· by tool` / `· by model` suffix only restates the axis.
-- **Cost-efficiency scatter** - x = average price per task, y = completion score. **One dot per model × tool**
+- **Cost is shown per 1,000 tasks** everywhere on the page (`fmtCost` in `web/src/shared/format.ts`): the hero,
+  the leaderboard, the cost panels and the scatter. The data stays in USD per run, and hovering a cost shows that
+  per-run figure to four decimals. A run costs fractions of a cent (0.2-2.7 cents in the December 2026 edition),
+  so dollars per run rounded nearly everything to `$0.00`.
+- **Cost-efficiency scatter** - x = average price per 1,000 tasks, y = completion score. **One dot per model × tool**
   (shape encodes the tool: argent = circle, agent-device = square, none = diamond), with a dashed connector
   tracing each model's effort ladder within a tool. It deliberately does *not* collapse the tools together -
   that was the point of the most recent commit.

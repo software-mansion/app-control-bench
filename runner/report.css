@@ -2860,6 +2860,7 @@ body {
   border-bottom: var(--hair) solid var(--line2);
 }
 .leaderboard thead th {
+  white-space: nowrap;
   color: var(--feedback-ink);
   font-size: var(--fs-11);
   font-weight: var(--fw-semi);

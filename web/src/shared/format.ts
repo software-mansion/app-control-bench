@@ -1,5 +1,6 @@
-// Display formatters. The one port of `pct` (runner/report.py:210), `fmt_time` (222) and `fmt_price`
-// (238), replacing those plus their `TOGGLE_JS` twins `pct`/`ft`/`fmtPrice` (1372, 1373, 1500).
+// Display formatters. The one port of `pct` (runner/report.py:210) and `fmt_time` (222), replacing those
+// plus their `TOGGLE_JS` twins `pct`/`ft` (1372, 1373). `fmt_price` (238) printed dollars per run, which
+// rounds to "$0.00" once a run costs under half a cent; `fmtCost` prints dollars per 1,000 tasks instead.
 //
 // Python and the old browser twins do not agree, and the disagreement is visible in published numbers:
 // Python rounds a float by its EXACT binary value, half-to-even, while `Math.round` and `toFixed` both
@@ -91,11 +92,40 @@ export function fmtTime(s: number | null | undefined): string {
   return rest === 0 ? `${t / 60}m` : `${Math.floor(t / 60)}m ${String(rest).padStart(2, '0')}s`;
 }
 
-/** USD per run, always two decimals. A zero or negative price reads as "free". */
-export function fmtPrice(p: number | null | undefined): string {
-  if (p === null || p === undefined) return 'n/a';
-  if (p <= 0) return 'free';
-  return `$${pyFixed(p, 2)}`;
+/** Runs a cost is shown per. A run costs fractions of a cent, so per-run dollars round to "$0.00". */
+export const COST_RUNS = 1000;
+/** The unit `fmtCost` shows, for column headers and axis labels. */
+export const COST_UNIT = '1k tasks';
+
+/** `$1,234.56`: two decimals, rounded the way Python rounds, with thousands grouped. */
+function dollars(x: number, digits: number): string {
+  const [int, frac] = pyFixed(x, digits).split('.');
+  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return frac === undefined ? `$${grouped}` : `$${grouped}.${frac}`;
+}
+
+/**
+ * Average cost of `COST_RUNS` runs, given the average USD cost of one: `0.00416` reads "$4.16". A zero or
+ * negative price reads as "free", a missing one as "n/a".
+ */
+export function fmtCost(perRun: number | null | undefined): string {
+  if (perRun === null || perRun === undefined) return 'n/a';
+  if (perRun <= 0) return 'free';
+  return dollars(perRun * COST_RUNS, 2);
+}
+
+/** Axis tick for a per-run price: like `fmtCost`, without decimals when it is a whole number of dollars. */
+export function fmtCostTick(perRun: number): string {
+  if (perRun <= 0) return '$0';
+  const label = dollars(perRun * COST_RUNS, 2);
+  return label.endsWith('.00') ? label.slice(0, -3) : label;
+}
+
+/** The exact cost of one run, for hover text: `0.00416` reads "$0.0042 per run". */
+export function fmtCostPerRun(perRun: number | null | undefined): string {
+  if (perRun === null || perRun === undefined) return 'no cost data';
+  if (perRun <= 0) return 'free';
+  return `${dollars(perRun, 4)} per run`;
 }
 
 /** One-decimal SVG coordinate, matching the precision `report.py` writes into its markup. */
