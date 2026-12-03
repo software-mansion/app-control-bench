@@ -562,6 +562,26 @@ def default_edition_id(datasets):
     return next((ds for ds in datasets if scored(ds)), datasets[0]).edition["id"]
 
 
+# A production build's release tag: `v<YYYY>.<MM>.<N>`, the default edition's year and zero-padded
+# month, then a counter of releases within that edition from 0 (docs/reporting.md#releases).
+RELEASE_TAG_RE = re.compile(r"v(\d{4})\.(0[1-9]|1[0-2])\.(0|[1-9]\d*)")
+
+
+def release_tag(value, default_edition):
+    """The release tag to stamp on this build, or None for a build that is not a release (staging,
+    local). Fails the build on a tag that is malformed or names another edition than the one the site
+    opens on, rather than publish a release whose name says something its front page does not."""
+    if not value:
+        return None
+    m = RELEASE_TAG_RE.fullmatch(value)
+    if not m:
+        raise SystemExit(f"RELEASE_TAG {value!r} is not v<YYYY>.<MM>.<N> (docs/reporting.md#releases)")
+    if f"{m[1]}-{m[2]}" != default_edition:
+        raise SystemExit(f"RELEASE_TAG {value!r} names edition {m[1]}-{m[2]}, but the site opens on "
+                         f"{default_edition} (docs/reporting.md#releases)")
+    return value
+
+
 # ---- resource construction ----------------------------------------------------------------------
 def run_key(m, tl, tid):
     return f"{m}__{tl}__{tid}"
@@ -794,11 +814,14 @@ def build_provenance(ds, now):
     }
 
 
-def build_report_meta(ds, now, build_id, catalog=None):
+def build_report_meta(ds, now, build_id, catalog=None, release=None):
     """`catalog` is the export's edition list ({"editions": [...], "defaultEditionId": ...}); it rides
-    in the manifest, which every page embeds, so each page can offer the other editions."""
+    in the manifest, which every page embeds, so each page can offer the other editions. `release` is
+    the build's release tag (`release_tag()`), present only on a production build."""
     manifest = {"schemaVersion": SCHEMA_VERSION, "buildId": build_id,
                 "dataRoot": "/" + data_dir(ds), "artifactRoot": "/" + artifact_dir(ds)}
+    if release:
+        manifest["release"] = release
     if ds.edition:
         manifest.update(edition=edition_entry(ds), editions=(catalog or {}).get("editions") or [edition_entry(ds)],
                         defaultEditionId=(catalog or {}).get("defaultEditionId") or ds.edition["id"])
@@ -867,12 +890,12 @@ def build_telemetry(ds):
             "runs": runs}
 
 
-def build_resources(ds, now, build_id, catalog=None):
+def build_resources(ds, now, build_id, catalog=None, release=None):
     """(relpath -> JSON payload, [(source png, relpath)]) for one dataset, under its own directory.
     Pure: reads a Dataset, touches no disk."""
     base, shots = data_dir(ds), artifact_dir(ds)
     resources = {f"{base}/run-index.json": build_run_index(ds),
-                 f"{base}/report-meta.json": build_report_meta(ds, now, build_id, catalog)}
+                 f"{base}/report-meta.json": build_report_meta(ds, now, build_id, catalog, release)}
     # Internal only, and by omission rather than by deletion: on a public tree TELEMETRY is false, this
     # key is never added, and prune() then removes any telemetry.json a previous build left behind.
     if TELEMETRY:
@@ -959,7 +982,7 @@ def copy_screenshot(out_dir, src, rel):
     return True
 
 
-def export(datasets, out_dir, now, build_id):
+def export(datasets, out_dir, now, build_id, release=None):
     """The only function that writes. It takes Datasets and nothing else, so the gate applied in
     gather() is the gate applied to every byte on disk. One dataset per edition, each under its own
     directory, plus the list of them."""
@@ -967,7 +990,7 @@ def export(datasets, out_dir, now, build_id):
     catalog = build_catalog(datasets) if all(ds.edition for ds in datasets) else None
     resources, screenshots, cells = {}, [], 0
     for ds in datasets:
-        mine, shots = build_resources(ds, now, build_id, catalog)
+        mine, shots = build_resources(ds, now, build_id, catalog, release)
         cells += len(mine[f"{data_dir(ds)}/run-index.json"]["cells"])
         resources.update(mine)
         screenshots += shots
@@ -995,8 +1018,10 @@ def main():
     # Every eligibility rule, before a single byte is written. Edition directories are relative to the
     # checkout that holds `results/`.
     datasets = gather_editions(os.path.dirname(os.path.abspath(a.results)))
+    release = release_tag(os.environ.get("RELEASE_TAG"), default_edition_id(datasets))
     now = datetime.datetime.now()
-    stats = export(datasets, a.out, now.strftime("%Y-%m-%d %H:%M"), now.strftime("%Y%m%dT%H%M%S"))
+    stats = export(datasets, a.out, now.strftime("%Y-%m-%d %H:%M"), now.strftime("%Y%m%dT%H%M%S"),
+                   release)
 
     print(f"export -> {a.out}")
     print(f"  {len(datasets)} edition(s), opening on {default_edition_id(datasets)}; {stats['cells']} cells")
@@ -1008,6 +1033,7 @@ def main():
     print(f"  {stats['screenshots']} screenshots ({stats['copied']} copied)")
     print(f"  {stats['paths']} paths owned, {stats['removed']} stale file(s) pruned")
     print(f"  telemetry: {'on' if TELEMETRY else f'off (no {TELEMETRY_PAGE})'}")
+    print(f"  release: {release or 'none (not a release build)'}")
 
 
 if __name__ == "__main__":

@@ -1051,7 +1051,7 @@ export function ReportPage({ initial }: { initial: ReportInitial }) {
           weights={view.scoringWeights}
         />
       </main>
-      <ReportFooter provenance={initial.provenance} />
+      <ReportFooter provenance={initial.provenance} release={initial.manifest.release} />
     </>
   );
 }

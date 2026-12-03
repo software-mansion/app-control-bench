@@ -8,7 +8,7 @@ import { GithubMark } from "./GithubMark";
 import swmMark from "../assets/swm-mark-outline-left-top.svg";
 
 export const REPO_URL =
-  "https://github.com/software-mansion-labs/app-control-bench";
+  "https://github.com/software-mansion/app-control-bench";
 
 /**
  * The pages are separate files, so the current one is marked rather than routed to. Same markup on
@@ -160,7 +160,14 @@ function AppVersionBit({
   );
 }
 
-export function ReportFooter({ provenance }: { provenance: Provenance }) {
+export function ReportFooter({
+  provenance,
+  release,
+}: {
+  provenance: Provenance;
+  /** The build's release tag (`BuildManifest.release`), linked to the commit it names. */
+  release?: string;
+}) {
   // Every version of a toolkit the export carries, not just the one the page opens on: the footer is
   // provenance, so it states what the data covers rather than what is currently on screen.
   const tools = Object.entries(provenance.toolVersions).map(
@@ -172,6 +179,19 @@ export function ReportFooter({ provenance }: { provenance: Provenance }) {
   return (
     <footer class="site-footer">
       <div class="provenance">
+        {release && (
+          <span>
+            Release{" "}
+            <a
+              class="footer-link"
+              href={`${REPO_URL}/tree/${encodeURIComponent(release)}`}
+              target="_blank"
+              rel="noopener"
+            >
+              {release}
+            </a>
+          </span>
+        )}
         <span>Generated {provenance.generatedAt}</span>
         {provenance.editionLine && <span>{provenance.editionLine}</span>}
         <span>{provenance.judgeLine}</span>
@@ -189,7 +209,7 @@ export function ReportFooter({ provenance }: { provenance: Provenance }) {
         <span>
           Read about our{" "}
           <a
-            class="footer-privacy"
+            class="footer-link"
             href="https://swmansion.com/privacy/policy"
             target="_blank"
             rel="noopener"

@@ -4,9 +4,11 @@ name: Trigger site build
 # this workflow:
 #
 #   a push to main      rebuilds the staging site from main
-#   a tag vX.Y.Z        builds that tag and deploys it to appcontrolbench.swmansion.com
+#   a tag vYYYY.MM.N    builds that tag and deploys it to appcontrolbench.swmansion.com
 #
-# The tag is the checkpoint the live site corresponds to.
+# The tag is the checkpoint the live site corresponds to: the edition the site opens on (zero-padded
+# month) and a release counter within it, e.g. v2026.12.0 (docs/reporting.md#releases). The build
+# fails on a tag that breaks that rule, so a typo cannot reach production.
 #
 # Repo secrets: SITE_TRIGGER_URL (the pipeline's trigger endpoint) and SITE_TRIGGER_TOKEN. Without
 # them the job does nothing, so forks and pull requests are unaffected.
@@ -14,7 +16,7 @@ name: Trigger site build
 on:
   push:
     branches: [main]
-    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+    tags: ['v[0-9][0-9][0-9][0-9].[0-9][0-9].[0-9]+']
 
 concurrency:
   group: trigger-site-${{ github.ref }}

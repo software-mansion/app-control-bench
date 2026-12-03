@@ -214,6 +214,10 @@ def test_exporter_emits_one_dataset_per_edition():
                   (manifest["dataRoot"], manifest["artifactRoot"], manifest["edition"]["id"],
                    manifest["defaultEditionId"], [e["id"] for e in manifest["editions"]]) ==
                   ("/data/v1/editions/mid", "/artifacts/mid", "mid", "mid", ["new", "mid", "old"]), manifest)
+            check("... and names no release on a build that is not one", "release" not in manifest, manifest)
+            released, _shots = report_data.build_resources(by_id["mid"], "now", "b1", catalog, "v2026.12.0")
+            check("... and the release tag on a build that is",
+                  released[f"{base}/report-meta.json"]["manifest"].get("release") == "v2026.12.0")
             cells = resources[f"{base}/run-index.json"]["cells"]
             check("a past edition's run index holds its own runs, scored, and nobody else's",
                   {c["modelId"] for c in cells} == {"gpt_low"}
@@ -269,6 +273,23 @@ def test_publish_gate_understands_both_layouts():
     for path in ("results/ledger.json", "results/editions/2026-12/ledger.json", "results/editions/2026-12",
                  "results/editions/2026-12/x__y/bsky-01/deep/file", "results/x__y/bsky-01"):
         check(f"{path} is not a run", publish.run_parts(path) is None)
+
+
+
+def test_release_tag():
+    check("no tag is not a release", report_data.release_tag(None, "2026-12") is None
+          and report_data.release_tag("", "2026-12") is None)
+    for tag in ("v2026.12.0", "v2026.12.1", "v2026.12.10"):
+        check(f"{tag} is a release of 2026-12", report_data.release_tag(tag, "2026-12") == tag)
+    check("a padded month is the edition's month", report_data.release_tag("v2027.03.0", "2027-03") == "v2027.03.0")
+    for tag, edition in (("v2027.3.0", "2027-03"), ("v2026.12", "2026-12"), ("2026.12.0", "2026-12"),
+                         ("v2026.12.01", "2026-12"), ("v2026.13.0", "2026-13"), ("v1.0.0", "2026-12"),
+                         ("v2026.11.0", "2026-12")):
+        try:
+            report_data.release_tag(tag, edition)
+            check(f"{tag} for {edition} is refused", False)
+        except SystemExit:
+            check(f"{tag} for {edition} is refused", True)
 
 
 if __name__ == "__main__":

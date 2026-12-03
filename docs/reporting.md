@@ -180,8 +180,26 @@ The public site, [appcontrolbench.swmansion.com](https://appcontrolbench.swmansi
 tagged commit of this repository: `npm run build` in `web/`, served as static files. The tag is the
 checkpoint the live site corresponds to.
 
-Pushing a tag `vX.Y.Z` (for example `v2026.12.0`, the first release of the December 2026 edition) deploys it: `.github/workflows/trigger-site.yml` starts the build pipeline with
-that tag. A push to `main` rebuilds the staging site the same way.
+Pushing a release tag deploys it: `.github/workflows/trigger-site.yml` starts the build pipeline with
+the tag in `RELEASE_TAG`. A push to `main` rebuilds the staging site the same way, with no tag.
+
+### Releases
+
+A release tag is `v<YYYY>.<MM>.<N>`:
+
+- `<YYYY>.<MM>` is the edition the site opens on, with the month zero-padded so the tag reads like the
+  edition's id: edition `2026-12` is released as `v2026.12.*`, and `2027-03` as `v2027.03.*`.
+- `<N>` counts the releases of that edition, from 0: `v2026.12.0` launches the December 2026 edition, and a
+  later fix, rewording or added cell in it is `v2026.12.1`. The next edition starts again at 0.
+
+The tags are not semantic versions (a padded month is not valid semver), and nothing parses them as one.
+Zero-padding keeps them in order when listed as plain text.
+
+The export enforces the rule: `runner/report_data.py` fails the build if `RELEASE_TAG` is malformed or
+names an edition other than the one the site opens on. A release build carries its tag in
+`BuildManifest.release`, and the footer of every page links it to the tagged tree on GitHub, so a reader
+can get from the page to the exact state of the repository it was built from. Any other build has no
+release and shows none.
 
 ## The `stylized` branch
 
