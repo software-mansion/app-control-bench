@@ -39,7 +39,7 @@ import type {
   Tool,
   Verdict,
 } from './contract';
-import { toolVariantLabels } from './format';
+import { COST_UNIT, toolVariantLabels } from './format';
 
 /** Everything the aggregates need beyond the cells themselves. */
 type Policy = {
@@ -368,7 +368,7 @@ export function deriveReportView(runIndex: RunIndex, visibleToolIds?: readonly s
 
   const breakdowns: BreakdownPanel[] = [
     {
-      title: 'Cost by model',
+      title: `Cost per ${COST_UNIT} by model`,
       kind: 'cost',
       items: sortBars(
         models.map((model) => ({
@@ -380,7 +380,7 @@ export function deriveReportView(runIndex: RunIndex, visibleToolIds?: readonly s
       compact: false,
     },
     {
-      title: 'Cost by tool',
+      title: `Cost per ${COST_UNIT} by tool`,
       kind: 'cost',
       items: sortBars(
         tools.map((tool) => ({

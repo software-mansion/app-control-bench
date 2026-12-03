@@ -20,7 +20,15 @@ import type {
   StaleStat,
   Tool,
 } from "../shared/contract";
-import { fmtPrice, fmtTime, pct, pct1, pyRound } from "../shared/format";
+import {
+  COST_UNIT,
+  fmtCost,
+  fmtCostPerRun,
+  fmtTime,
+  pct,
+  pct1,
+  pyRound,
+} from "../shared/format";
 import { deriveReportView } from "../shared/metrics";
 import { fetchJson } from "../shared/resources";
 import { Nav, ReportFooter, SectionHeader } from "../ui/Chrome";
@@ -239,8 +247,10 @@ function BestSummary({ best, lookup }: { best: LeaderRow; lookup: Lookup }) {
         </p>
         <dl>
           <div>
-            <dt>cost / run</dt>
-            <dd>{fmtPrice(best.avgPrice)}</dd>
+            <dt>cost / {COST_UNIT}</dt>
+            <dd title={fmtCostPerRun(best.avgPrice)}>
+              {fmtCost(best.avgPrice)}
+            </dd>
           </div>
           <div>
             <dt>time / run</dt>
@@ -376,7 +386,7 @@ function HeroLeaderboard({
               <th>Tool</th>
               <th>Completion</th>
               <th>Time / run</th>
-              <th>Cost / run</th>
+              <th>Cost / {COST_UNIT}</th>
               <th>
                 Task outcomes
               </th>
@@ -412,7 +422,12 @@ function HeroLeaderboard({
                   </td>
                   <td class="lb-completion num">{pct1(row.completion)}</td>
                   <td class="lb-time num">{fmtTime(row.avgSeconds)}</td>
-                  <td class="lb-cost num">{fmtPrice(row.avgPrice)}</td>
+                  <td
+                    class="lb-cost num"
+                    title={fmtCostPerRun(row.avgPrice)}
+                  >
+                    {fmtCost(row.avgPrice)}
+                  </td>
                   <td class="lb-score">
                     <OutcomeBreakdown row={row} />
                     <div class="leaderboard-mobile-metrics">
@@ -421,8 +436,10 @@ function HeroLeaderboard({
                         <b>{fmtTime(row.avgSeconds)}</b>
                       </span>
                       <span>
-                        <small>Cost / run</small>
-                        <b>{fmtPrice(row.avgPrice)}</b>
+                        <small>Cost / {COST_UNIT}</small>
+                        <b title={fmtCostPerRun(row.avgPrice)}>
+                          {fmtCost(row.avgPrice)}
+                        </b>
                       </span>
                     </div>
                   </td>
@@ -821,12 +838,15 @@ function BarPanel({
               {label}
               <span class="btrack dithered-gradient has-origin">
                 <DitheredGradientBar
-                  label={`${item.label}: ${isCost ? fmtPrice(value) : fmtTime(value)}`}
+                  label={`${item.label}: ${isCost ? `${fmtCost(value)} per ${COST_UNIT}` : fmtTime(value)}`}
                   segments={[{ width: width / 100, color: "--ink" }]}
                 />
               </span>
-              <span class="bval">
-                {isCost ? fmtPrice(value) : fmtTime(value)}
+              <span
+                class="bval"
+                title={isCost ? fmtCostPerRun(value) : undefined}
+              >
+                {isCost ? fmtCost(value) : fmtTime(value)}
               </span>
             </div>
           );
@@ -847,7 +867,7 @@ function Breakdowns({
     <section class="breakdowns-section" id="breakdowns">
       <SectionHeader
         title="Breakdowns"
-        explain="Average time uses successful runs only - failures, partials and timeouts are excluded. Average cost uses the same runs as the completion score, failures included, skipping runs with no price data."
+        explain="Average time uses successful runs only - failures, partials and timeouts are excluded. Average cost, per 1,000 tasks, uses the same runs as the completion score, failures included, skipping runs with no price data."
       />
 
       <div id="stat-breakdowns">
