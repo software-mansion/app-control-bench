@@ -4,7 +4,7 @@
   "editions": [
     {
       "id": "2026-11",
-      "label": "November 2026",
+      "label": "December 2026",
       "results": "results/editions/2026-11",
       "harness": "isolation-v5",
       "opencode": "2.3.0",

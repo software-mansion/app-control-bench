@@ -9,6 +9,11 @@ on disk and the site shows one at a time.
     2026-08   isolation-v3-progressive  OpenCode 1.4.3   gpt-5.4-mini, haiku-4.5, qwen    judge gpt-5.4
     2026-06   (no harness stamp)        OpenCode 1.4.3   unranked
 
+An edition's `id` is the month it was set up, which is also the name of its results directory and the stamp
+in every run's `meta.json`. Its `label` is the name the site shows, and that is the month it was published.
+2026-11 was set up in November 2026 and finished in December 2026, when every tool was run at that month's
+release, so it is labelled December 2026. The setup did not change, so the edition did not either.
+
 The tool version is the axis *inside* an edition ([tool-versions.md](tool-versions.md)): to compare a new
 argent with an old agent-device, run both in the same edition.
 
@@ -38,7 +43,7 @@ makes it comparable with every version already there.
 {
   "current": "2026-11",                      // where new runs go
   "editions": [                              // newest first
-    { "id": "2026-11", "label": "November 2026",
+    { "id": "2026-11", "label": "December 2026",
       "results": "results/editions/2026-11", // its own results tree
       "harness": "isolation-v5", "opencode": "2.3.0", "judge": "gpt-6.1-sol",
       "models": ["haiku55_low", "haiku55_high", "gpt6luna_low", "gpt6luna_high"] },

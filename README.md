@@ -16,20 +16,22 @@ also built this benchmark. That is why the setup is published before the run, an
 screenshot, transcript, prompt, verdict and timing ships in this repo afterwards: so you can check the
 result rather than take our word for it.
 
-## November 2026 edition: in progress
+## December 2026 edition: in progress
 
-**Three of the four tools have been run; Mobile MCP has not.** The setup was published for review
-before the run, so that the makers of the tools we compare argent with could tell us what is wrong or
-unfair about how their tool is set up before any number existed. argent and agent-device confirmed
-theirs and were run on 2026-11-20, with the no-tool control: 720 runs, all judged, in
-[`results/editions/2026-11/`](results/editions/2026-11/). Mobile MCP runs once its maintainers have
-confirmed its setup, and the edition's results are written up only then.
+**All four tools have been run; the results are not written up yet.** The setup was published for
+review before the run, so that the makers of the tools we compare argent with could tell us what is
+wrong or unfair about how their tool is set up before any number existed. argent 0.36.0, agent-device
+0.21.46 and Mobile MCP 1.0.21, the releases current on 2026-12-02, were run on 2026-12-02 and 2026-12-03
+beside the no-tool control: 960 runs, all judged, in
+[`results/editions/2026-11/`](results/editions/2026-11/). argent 0.34.0 and agent-device 0.21.40,
+run on 2026-11-20, stay there as cells of their own. The edition was set up in November, so its id
+and directory are still `2026-11` ([`docs/editions.md`](docs/editions.md)).
 
 Four tasks were reworded during the run because their prompt and their success criterion disagreed, and
 the Bluesky surface was fixed so that feed images load; every affected run was re-run for every tool.
 [`docs/history.md`](docs/history.md#data-that-was-thrown-away-and-why) has the details.
 
-| | November 2026 | August 2026 (published) |
+| | December 2026 | August 2026 (published) |
 | --- | --- | --- |
 | Agent harness | [OpenCode](https://opencode.ai) 2.3.0, MCP tools loaded on demand ("code mode") | OpenCode 1.4.3, every MCP tool schema in every request |
 | Models | `claude-haiku-5-5` and `gpt-6-luna`, each at low and high reasoning effort | haiku-4.5 and gpt-5.4-mini, low and high |
@@ -108,7 +110,7 @@ Open an issue or a pull request against this branch. The things we most want to 
 ## August 2026 edition: what the numbers say
 
 These are the published results of the previous edition: gpt-5.4-mini and haiku-4.5 on OpenCode 1.4.3,
-argent 0.15.0 and agent-device 0.17.6, judged by GPT-5.4. Nothing here is compared with the November
+argent 0.15.0 and agent-device 0.17.6, judged by GPT-5.4. Nothing here is compared with the December
 2026 edition, which changes the harness, the models, the tool versions and the judge.
 
 720 runs: 4 model configurations x 3 tool conditions x 60 tasks, one attempt each.
@@ -198,7 +200,7 @@ process group (Mobile MCP's `mobilecli` daemon gets a per-run home and is killed
 agent-device's detached daemon gets a per-run state directory and exact stop command. These
 differences do not change task timing or model permissions.
 
-Scoring is a separate, resumable pass. A vision model (GPT-6.1 Sol at temperature 0 in the November
+Scoring is a separate, resumable pass. A vision model (GPT-6.1 Sol at temperature 0 in the December
 2026 edition, GPT-5.4 before it) sees the final screenshot, the task the agent was given, the
 description of the solved screen and the list of actions taken, and returns success / partial / fail.
 The prompt is explicit that the task text is the authority: an agent is never marked down for skipping

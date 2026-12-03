@@ -1,0 +1,53 @@
+{
+  "cell": "haiku55_high:argent",
+  "model": "haiku55_high",
+  "tool": "argent",
+  "task": "bsky-20",
+  "app": "bluesky",
+  "kind": "nav",
+  "nav_category": "settings-nav",
+  "needs_auth": true,
+  "returncode": 0,
+  "timed_out": false,
+  "wall_s": 14.9,
+  "provider_retries": 0,
+  "provider_retry_s": 0.0,
+  "n_tool_calls": 6,
+  "tool_names": [
+    "skill",
+    "argent.describe",
+    "execute",
+    "argent.gesture-tap",
+    "argent.gesture-tap",
+    "argent.gesture-tap"
+  ],
+  "stderr_tail": "",
+  "ts": 1796247015,
+  "golden": {
+    "name": "bench-golden-bsky-v10",
+    "udid": "90D4E411-EAC5-4405-82E3-CCDD72BDD56F"
+  },
+  "clone_udid": "85BD4FB6-A391-4867-9264-2035978E2C8F",
+  "sandboxed": false,
+  "versions": {
+    "schema": 2,
+    "edition": "2026-11",
+    "harness": "isolation-v5",
+    "surface": "mcp",
+    "skills": true,
+    "opencode": "2.3.0",
+    "opencode_pinned": "2.3.0",
+    "tool_loading": "code-mode",
+    "tool": "0.36.0",
+    "tool_pinned": "0.36.0",
+    "app": "1.122.0",
+    "app_pinned": "1.122.0",
+    "preload": {
+      "state": "present",
+      "s": 0.1
+    }
+  },
+  "effort_injected": 6,
+  "unknown_tool_calls": 0,
+  "mcp_direct_calls": 0
+}

@@ -149,6 +149,22 @@ imperative to use it. ([details](harness.md#the-none-preamble-neutral-not-bare))
   surfaces"). The agent stalled until the time limit and no final screenshot could be taken, so it was
   re-run as an unfinished run, and the first attempt was quarantined. All 240 new runs have a
   `TMPDIR` of their own, which was removed at teardown.
+- **The first 15 runs of the 2026-12 tool pass (haiku-5.5 low, argent 0.36.0, `bsky-01`..`bsky-15`),
+  2026-12-02: the Bluesky backend's database was stale.** The pass ran argent 0.36.0, agent-device 0.21.46
+  and Mobile MCP 1.0.21 on the edition's roster. Restarting the Bluesky dev-env left its Postgres
+  container on the anonymous Docker volume from the previous start, so the feed held the old seed's posts
+  by accounts whose DIDs no longer existed, shown as "Invalid Handle". The backend's start script now removes the
+  `db_test` and `redis_test` containers and their volumes first
+  ([bluesky.md](surfaces/bluesky.md#the-backend---self-hosted-atproto)). The new DIDs signed the golden out,
+  so it was re-made as `bench-golden-bsky-v10`. The 15 runs are in `~/bench-quarantine/` on the host, and the
+  pass restarted that evening on a clean surface. All 720 runs finished and were judged on 2026-12-03, each
+  with a `TMPDIR` of its own that was removed at teardown.
+
+  One result in that pass comes from the tool, not the surface. agent-device's skill tells the agent to
+  finish with `agent-device close`. In 0.21.40 that left the app in front. In 0.21.46 it leaves the
+  simulator on the home screen, so the final screenshot shows no app. gpt-6-luna high followed the
+  instruction in 10 of its 60 agent-device runs in both versions: all 10 passed on 0.21.40, and all 10 failed
+  on 0.21.46. The runs stand, because the bench measures the tool together with its skill.
 
 ## Decisions that are settled
 
@@ -200,5 +216,13 @@ yours"*, so later work landed straight on `main` / `silver`. The old PRs and the
   a cold-clone `--verify-golden` before the run. Gotcha: the generated run config routes providers through
   the per-run effort proxies (`:8788`/`:8790`), which are **down at rest** - a one-off login must strip the
   `provider` override or opencode hangs silently, producing zero output and zero taps.
+- **Mac Janitor deleted the Element golden and its builds (found 2026-12-02).** The host's hourly cleanup
+  agent counts simulators and build output it doesn't see used as idle, and it removed the Element golden,
+  `Element.app` and the matrix-ios-sdk checkout between the November passes. The rebuild has to be signed ad
+  hoc: an unsigned build crashes on its keychain entitlements. It also needs Xcode 26.2, as Immich did,
+  because Xcode 26.6 fails on an AFNetworking private header. The rebuild is FLEX-free, Element 1.11.40 for
+  arm64, and it became the golden `bench-element-v5` (iPhone 16, iOS 18.6). Every golden the editions use,
+  including `bench-golden-bsky-v9` (the app records of v10 point into it), and the `~/apps` builds are now on
+  Mac Janitor's keep list.
 - **Don't spawn recursive sub-agent swarms.** A research sub-agent once recursively spawned ~20 of its own
   and burned a weekly token budget down to 2%.
