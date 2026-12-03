@@ -9,20 +9,15 @@
   "needs_auth": true,
   "returncode": 0,
   "timed_out": false,
-  "wall_s": 120.8,
+  "wall_s": 201.1,
   "provider_retries": 0,
   "provider_retry_s": 0.0,
-  "n_tool_calls": 27,
+  "n_tool_calls": 26,
   "tool_names": [
     "shell",
     "read",
     "shell",
     "shell",
-    "read",
-    "read",
-    "shell",
-    "shell",
-    "shell",
     "shell",
     "shell",
     "shell",
@@ -32,9 +27,13 @@
     "shell",
     "shell",
     "shell",
+    "read",
     "shell",
     "shell",
+    "read",
     "shell",
+    "shell",
+    "read",
     "shell",
     "shell",
     "read",
@@ -43,12 +42,12 @@
     "read"
   ],
   "stderr_tail": "",
-  "ts": 1795809826,
+  "ts": 1796315976,
   "golden": {
-    "name": "bench-golden-bsky-v8",
-    "udid": "DCEFB41F-3949-48E6-A710-96AEC9E3AB6F"
+    "name": "bench-golden-bsky-v10",
+    "udid": "90D4E411-EAC5-4405-82E3-CCDD72BDD56F"
   },
-  "clone_udid": "64A02E7E-4E21-438A-BDA4-DA90692F98C7",
+  "clone_udid": "197E8BDC-2A04-4D3E-85B3-AE3C50B013BB",
   "sandboxed": true,
   "versions": {
     "schema": 2,
@@ -68,7 +67,7 @@
       "s": 0.0
     }
   },
-  "effort_injected": 26,
+  "effort_injected": 27,
   "unknown_tool_calls": 0,
   "mcp_direct_calls": 0
 }

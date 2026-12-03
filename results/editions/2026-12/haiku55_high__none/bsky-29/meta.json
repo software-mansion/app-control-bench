@@ -7,34 +7,25 @@
   "kind": "post",
   "nav_category": "compose",
   "needs_auth": true,
-  "returncode": -1,
-  "timed_out": true,
-  "wall_s": 900.1,
+  "returncode": 0,
+  "timed_out": false,
+  "wall_s": 21.8,
   "provider_retries": 0,
   "provider_retry_s": 0.0,
-  "n_tool_calls": 13,
+  "n_tool_calls": 4,
   "tool_names": [
     "shell",
     "read",
     "shell",
-    "shell",
-    "shell",
-    "shell",
-    "shell",
-    "shell",
-    "shell",
-    "shell",
-    "shell",
-    "shell",
-    "shell"
+    "read"
   ],
-  "stderr_tail": "TIMEOUT",
-  "ts": 1795519903,
+  "stderr_tail": "",
+  "ts": 1796311144,
   "golden": {
-    "name": "bench-golden-bsky-v7",
-    "udid": "25AD7234-75B7-4CF4-8E6B-D5D71044E537"
+    "name": "bench-golden-bsky-v10",
+    "udid": "90D4E411-EAC5-4405-82E3-CCDD72BDD56F"
   },
-  "clone_udid": "90110A0A-4B9A-452B-A4B6-4E743F28B868",
+  "clone_udid": "67D9132D-12ED-422C-BAA1-9B958F3305AA",
   "sandboxed": true,
   "versions": {
     "schema": 2,
@@ -54,7 +45,7 @@
       "s": 0.0
     }
   },
-  "effort_injected": 14,
+  "effort_injected": 5,
   "unknown_tool_calls": 0,
   "mcp_direct_calls": 0
 }

@@ -170,6 +170,17 @@ imperative to use it. ([details](harness.md#the-none-preamble-neutral-not-bare))
   `/e/2026-11/` titled "December 2026" would have outlived the mismatch. The results directory was moved
   and `versions.edition` was rewritten in all 1,440 `meta.json` files; no run was changed otherwise. Dates
   inside transcripts, and the dates in this file, still read November where that is when things happened.
+- **79 runs of the 2026-12 no-tool pass, 2026-12-03: the baseline could use what the host had installed.**
+  The no-tool cell inherited the bench host's PATH, so besides the shell and the Xcode tools its preamble
+  names, agents found and used Homebrew's XcodeGen (to generate the XCUITest projects they built) and
+  ffmpeg. The cell is meant to measure a stock Mac, so its PATH is now the shims followed by `/etc/paths`
+  without `/usr/local/bin`, recorded in each run's `env.json`
+  ([harness.md](harness.md#the-none-preamble-neutral-not-bare)). The 79 runs that used Homebrew's XcodeGen
+  (haiku-5.5 high 25, gpt-6-luna low 5, gpt-6-luna high 49) are in the bench host's
+  `~/bench-quarantine/none-xcodegen-2026-12-03`, and were re-run on 2026-12-03 with the stock PATH; all 79
+  were judged. Completion moved in four cells: haiku-5.5 high 7 to 6 of 30 on Bluesky and 15 to 11 on
+  Element, gpt-6-luna low 1 to 0 on Element, and gpt-6-luna high 29 to 30 on Element. The other no-tool runs
+  did not use XcodeGen and were kept.
 
 ## Decisions that are settled
 
