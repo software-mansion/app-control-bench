@@ -545,7 +545,7 @@ export function ExplorerPage({
           </div>
         </section>
       </main>
-      <ReportFooter provenance={provenance} />
+      <ReportFooter provenance={provenance} release={manifest.release} />
     </>
   );
 }

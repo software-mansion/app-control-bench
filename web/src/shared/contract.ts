@@ -183,6 +183,8 @@ export type BuildManifest = {
   editions: Edition[];
   /** The edition served at the site root; every other one lives under `/e/<id>/`. */
   defaultEditionId: string;
+  /** The release tag a production build was made from (`v2026.12.0`); absent on any other build. */
+  release?: string;
 };
 
 /** What runner/report_data.py writes to data/v1/editions.json. */

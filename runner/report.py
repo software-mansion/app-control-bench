@@ -35,7 +35,7 @@ except ImportError:
     FOCUS_MODELS = None
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REPO_URL = "https://github.com/software-mansion-labs/app-control-bench"   # header source link
+REPO_URL = "https://github.com/software-mansion/app-control-bench"   # header source link
 
 def _load_versions(fname):   # small versions manifest under configs/ (drops _comment keys)
     try:

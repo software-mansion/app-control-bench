@@ -110,7 +110,7 @@ Resources are separated by interaction boundary.
 | `RunIndex` | Explorer matrix; report version switch | Embedded in Explorer HTML; fetched by the report only on a non-default version selection | Compact catalog and run-cell status/metrics |
 | `RunDetail` | Run detail modal | User opens a run | Verdict evidence, judge input, step summary, screenshot URL |
 | `RunTranscript` | Full trace column | User opens a run | Parsed assistant/reasoning/tool transcript |
-| `BuildManifest` | Resource loader; edition control and nav | Embedded with page bootstrap | Schema version, build ID, this edition's data and artifact roots, the edition, the list of editions, the default edition |
+| `BuildManifest` | Resource loader; edition control and nav | Embedded with page bootstrap | Schema version, build ID, this edition's data and artifact roots, the edition, the list of editions, the default edition, and on a release build its tag (`release`, [reporting.md](reporting.md#releases)) |
 | `EditionCatalog` (`data/v1/editions.json`) | Prerender; dev bootstrap | Read at build time | The editions the export carries, newest first, and the one the site opens on |
 
 Every resource above is **per edition** ([`editions.md`](editions.md)): the exporter writes a complete
