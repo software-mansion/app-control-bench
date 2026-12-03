@@ -38,7 +38,7 @@ gets its own `configs/<tool>/opencode.json` template, and only that tool's serve
 
 ## mobile-mcp - MCP
 
-[Mobile MCP](https://github.com/mobile-next/mobile-mcp) (`@mobilenext/mobile-mcp`), added in the 2026-11
+[Mobile MCP](https://github.com/mobile-next/mobile-mcp) (`@mobilenext/mobile-mcp`), added in the 2026-12
 edition as the most widely used tool of the same kind after the two above: 10.6k GitHub stars and about 51k
 npm downloads a week on 2026-11-17, against 2.2k and 14k for `ios-simulator-mcp`, the next tool built for the
 same job. XcodeBuildMCP has more downloads (72k) but is a build tool first, and Maestro more stars (16.4k) but
@@ -106,7 +106,7 @@ the expected, correct result** - that gap *is* the measurement.
 | agent-device | **0.21.46** |
 | mobile-mcp | **1.0.21** (with mobilecli 1.0.25) |
 
-These are the versions the 2026-11 [edition](editions.md) records. The 2026-08 edition ran argent 0.13.0,
+These are the versions the 2026-12 [edition](editions.md) records. The 2026-08 edition ran argent 0.13.0,
 0.15.0 and 0.21.0, and agent-device 0.17.6 and 0.20.10.
 
 Installing them on the bench host:

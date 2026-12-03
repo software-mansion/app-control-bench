@@ -23,9 +23,8 @@ review before the run, so that the makers of the tools we compare argent with co
 wrong or unfair about how their tool is set up before any number existed. argent 0.36.0, agent-device
 0.21.46 and Mobile MCP 1.0.21, the releases current on 2026-12-02, were run on 2026-12-02 and 2026-12-03
 beside the no-tool control: 960 runs, all judged, in
-[`results/editions/2026-11/`](results/editions/2026-11/). argent 0.34.0 and agent-device 0.21.40,
-run on 2026-11-20, stay there as cells of their own. The edition was set up in November, so its id
-and directory are still `2026-11` ([`docs/editions.md`](docs/editions.md)).
+[`results/editions/2026-12/`](results/editions/2026-12/). argent 0.34.0 and agent-device 0.21.40,
+run on 2026-11-20, stay there as cells of their own ([`docs/editions.md`](docs/editions.md)).
 
 Four tasks were reworded during the run because their prompt and their success criterion disagreed, and
 the Bluesky surface was fixed so that feed images load; every affected run was re-run for every tool.

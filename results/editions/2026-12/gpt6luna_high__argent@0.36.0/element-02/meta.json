@@ -1,0 +1,51 @@
+{
+  "cell": "gpt6luna_high:argent",
+  "model": "gpt6luna_high",
+  "tool": "argent",
+  "task": "element-02",
+  "app": "element",
+  "kind": "nav",
+  "nav_category": "open-item",
+  "needs_auth": true,
+  "returncode": 0,
+  "timed_out": false,
+  "wall_s": 11.1,
+  "provider_retries": 0,
+  "provider_retry_s": 0.0,
+  "n_tool_calls": 4,
+  "tool_names": [
+    "skill",
+    "execute",
+    "argent.describe",
+    "argent.gesture-tap"
+  ],
+  "stderr_tail": "",
+  "ts": 1796272381,
+  "golden": {
+    "name": "bench-element-v5",
+    "udid": "8EB7145C-6C49-465B-AD23-60A75FD9F9BB"
+  },
+  "clone_udid": "CF24C4DB-635E-45EC-A449-4CD0A5984048",
+  "sandboxed": false,
+  "versions": {
+    "schema": 2,
+    "edition": "2026-12",
+    "harness": "isolation-v5",
+    "surface": "mcp",
+    "skills": true,
+    "opencode": "2.3.0",
+    "opencode_pinned": "2.3.0",
+    "tool_loading": "code-mode",
+    "tool": "0.36.0",
+    "tool_pinned": "0.36.0",
+    "app": "1.11.40",
+    "app_pinned": "1.11.40",
+    "preload": {
+      "state": "present",
+      "s": 0.1
+    }
+  },
+  "effort_injected": 5,
+  "unknown_tool_calls": 0,
+  "mcp_direct_calls": 0
+}

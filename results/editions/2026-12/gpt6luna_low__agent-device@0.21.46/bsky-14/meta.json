@@ -1,0 +1,54 @@
+{
+  "cell": "gpt6luna_low:agent-device",
+  "model": "gpt6luna_low",
+  "tool": "agent-device",
+  "task": "bsky-14",
+  "app": "bluesky",
+  "kind": "nav",
+  "nav_category": "search",
+  "needs_auth": true,
+  "returncode": 0,
+  "timed_out": false,
+  "wall_s": 18.4,
+  "provider_retries": 0,
+  "provider_retry_s": 0.0,
+  "n_tool_calls": 7,
+  "tool_names": [
+    "skill",
+    "skill",
+    "shell",
+    "shell",
+    "shell",
+    "shell",
+    "shell"
+  ],
+  "stderr_tail": "",
+  "ts": 1796254569,
+  "golden": {
+    "name": "bench-golden-bsky-v10",
+    "udid": "90D4E411-EAC5-4405-82E3-CCDD72BDD56F"
+  },
+  "clone_udid": "798C88EE-E23B-4DC7-9742-F8653E90C7C1",
+  "sandboxed": false,
+  "versions": {
+    "schema": 2,
+    "edition": "2026-12",
+    "harness": "isolation-v5",
+    "surface": "cli",
+    "skills": true,
+    "opencode": "2.3.0",
+    "opencode_pinned": "2.3.0",
+    "tool_loading": "code-mode",
+    "tool": "0.21.46",
+    "tool_pinned": "0.21.46",
+    "app": "1.122.0",
+    "app_pinned": "1.122.0",
+    "preload": {
+      "state": "present",
+      "s": 0.1
+    }
+  },
+  "effort_injected": 8,
+  "unknown_tool_calls": 0,
+  "mcp_direct_calls": 0
+}

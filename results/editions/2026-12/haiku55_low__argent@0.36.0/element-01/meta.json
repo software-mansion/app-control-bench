@@ -1,0 +1,53 @@
+{
+  "cell": "haiku55_low:argent",
+  "model": "haiku55_low",
+  "tool": "argent",
+  "task": "element-01",
+  "app": "element",
+  "kind": "nav",
+  "nav_category": "open-item",
+  "needs_auth": true,
+  "returncode": 0,
+  "timed_out": false,
+  "wall_s": 12.2,
+  "provider_retries": 0,
+  "provider_retry_s": 0.0,
+  "n_tool_calls": 6,
+  "tool_names": [
+    "skill",
+    "argent.describe",
+    "execute",
+    "execute",
+    "execute",
+    "argent.gesture-tap"
+  ],
+  "stderr_tail": "",
+  "ts": 1796265438,
+  "golden": {
+    "name": "bench-element-v5",
+    "udid": "8EB7145C-6C49-465B-AD23-60A75FD9F9BB"
+  },
+  "clone_udid": "08056761-A8B5-4E48-90F0-8C2D0A98BC66",
+  "sandboxed": false,
+  "versions": {
+    "schema": 2,
+    "edition": "2026-12",
+    "harness": "isolation-v5",
+    "surface": "mcp",
+    "skills": true,
+    "opencode": "2.3.0",
+    "opencode_pinned": "2.3.0",
+    "tool_loading": "code-mode",
+    "tool": "0.36.0",
+    "tool_pinned": "0.36.0",
+    "app": "1.11.40",
+    "app_pinned": "1.11.40",
+    "preload": {
+      "state": "present",
+      "s": 0.0
+    }
+  },
+  "effort_injected": 6,
+  "unknown_tool_calls": 0,
+  "mcp_direct_calls": 0
+}

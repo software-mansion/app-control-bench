@@ -100,7 +100,7 @@ imperative to use it. ([details](harness.md#the-none-preamble-neutral-not-bare))
   screenshots show a real Discover feed and the `tester-guy.bsky.social` handle. Do not ground new
   `solved_screen` descriptions on them - use current self-hosted screenshots only.
 - **`silver-v10rsn2`'s 0/30 run** - invalid, an artifact of the 0-tool-calls bug, not a model result.
-- **The first 2026-11 Bluesky pass (240 argent + agent-device runs, 2026-11-20).** Two faults, both found
+- **The first 2026-12 Bluesky pass (240 argent + agent-device runs, 2026-11-20).** Two faults, both found
   in its judged results, and both the same for every tool:
   - *No images.* The Bluesky surface rebuilt on 2026-11-17 handed out image and avatar URLs on `:2584` while
     its AppView listened on `:3002`, so every image was a grey placeholder and the lightbox spun forever.
@@ -115,7 +115,7 @@ imperative to use it. ([details](harness.md#the-none-preamble-neutral-not-bare))
   The pass was moved to the bench host's `~/bench-quarantine/` and re-run on the fixed surface, so every
   tool in the edition, the baseline and Mobile MCP included, is measured on the same Bluesky.
 - **Three more tasks whose prompt and `solved_screen` disagreed (2026-11-23)**, found by reading why runs
-  of both tools were marked down in the full 2026-11 results:
+  of both tools were marked down in the full 2026-12 results:
   - `bsky-16` told the agent to open the hashtag's "dedicated feed", which this app does not have, while
     `solved_screen` wanted the search results on the "Top" tab, which the prompt never named. Agents that
     reached the right results kept looking for the promised feed and ended on a post, or stayed on
@@ -129,7 +129,7 @@ imperative to use it. ([details](harness.md#the-none-preamble-neutral-not-bare))
 
   The three prompts were reworded and those tasks re-run for every tool and model; the old runs are in the
   bench host's `~/bench-quarantine/`.
-- **The first 2026-11 no-tool pass (240 runs), 2026-11-23: runs were not isolated from each other.** OpenCode
+- **The first 2026-12 no-tool pass (240 runs), 2026-11-23: runs were not isolated from each other.** OpenCode
   keeps its scratch space in `$TMPDIR/opencode`, and every run inherited the host's `TMPDIR`, which nothing
   cleaned: by the end it held 1.2 GB of XCUITest projects and screenshots. gpt-6-luna on high effort built its
   own UI-automation tool there in most no-tool runs (an XCUITest project per run, `xcodebuild`), and 16
@@ -165,6 +165,11 @@ imperative to use it. ([details](harness.md#the-none-preamble-neutral-not-bare))
   simulator on the home screen, so the final screenshot shows no app. gpt-6-luna high followed the
   instruction in 10 of its 60 agent-device runs in both versions: all 10 passed on 0.21.40, and all 10 failed
   on 0.21.46. The runs stand, because the bench measures the tool together with its skill.
+- **The edition was renamed from `2026-11` to `2026-12` (2026-12-03), before it was published.** Its id
+  had been the month it was set up, while its label was the month it was finished, and a page at
+  `/e/2026-11/` titled "December 2026" would have outlived the mismatch. The results directory was moved
+  and `versions.edition` was rewritten in all 1,440 `meta.json` files; no run was changed otherwise. Dates
+  inside transcripts, and the dates in this file, still read November where that is when things happened.
 
 ## Decisions that are settled
 

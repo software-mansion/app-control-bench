@@ -20,7 +20,7 @@ judge it was scored with.
 
 ## The judge
 
-**GPT-6.1 Sol with vision** in the 2026-11 edition (GPT-5.4 at temperature 0 before it). It sees exactly one image - the run's `final.png` - plus the task
+**GPT-6.1 Sol with vision** in the 2026-12 edition (GPT-5.4 at temperature 0 before it). It sees exactly one image - the run's `final.png` - plus the task
 context, and returns a one-line JSON verdict:
 
 ```json

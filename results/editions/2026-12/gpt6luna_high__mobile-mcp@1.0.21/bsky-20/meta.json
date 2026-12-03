@@ -1,0 +1,58 @@
+{
+  "cell": "gpt6luna_high:mobile-mcp",
+  "model": "gpt6luna_high",
+  "tool": "mobile-mcp",
+  "task": "bsky-20",
+  "app": "bluesky",
+  "kind": "nav",
+  "nav_category": "settings-nav",
+  "needs_auth": true,
+  "returncode": 0,
+  "timed_out": false,
+  "wall_s": 21.6,
+  "provider_retries": 0,
+  "provider_retry_s": 0.0,
+  "n_tool_calls": 11,
+  "tool_names": [
+    "execute",
+    "mobile-mcp.mobile_list_elements_on_screen",
+    "execute",
+    "mobile-mcp.mobile_launch_app",
+    "mobile-mcp.mobile_list_elements_on_screen",
+    "mobile-mcp.mobile_click_on_screen_at_coordinates",
+    "mobile-mcp.mobile_list_elements_on_screen",
+    "mobile-mcp.mobile_click_on_screen_at_coordinates",
+    "mobile-mcp.mobile_list_elements_on_screen",
+    "mobile-mcp.mobile_click_on_screen_at_coordinates",
+    "mobile-mcp.mobile_list_elements_on_screen"
+  ],
+  "stderr_tail": "",
+  "ts": 1796263550,
+  "golden": {
+    "name": "bench-golden-bsky-v10",
+    "udid": "90D4E411-EAC5-4405-82E3-CCDD72BDD56F"
+  },
+  "clone_udid": "708ECC07-E60E-4B9D-89F6-972CB03A8A54",
+  "sandboxed": false,
+  "versions": {
+    "schema": 2,
+    "edition": "2026-12",
+    "harness": "isolation-v5",
+    "surface": "mcp",
+    "skills": false,
+    "opencode": "2.3.0",
+    "opencode_pinned": "2.3.0",
+    "tool_loading": "code-mode",
+    "tool": "1.0.21",
+    "tool_pinned": "1.0.21",
+    "app": "1.122.0",
+    "app_pinned": "1.122.0",
+    "preload": {
+      "state": "present",
+      "s": 0.1
+    }
+  },
+  "effort_injected": 12,
+  "unknown_tool_calls": 0,
+  "mcp_direct_calls": 0
+}
