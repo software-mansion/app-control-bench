@@ -16,13 +16,12 @@ also built this benchmark. That is why the setup is published before the run, an
 screenshot, transcript, prompt, verdict and timing ships in this repo afterwards: so you can check the
 result rather than take our word for it.
 
-## December 2026 edition: in progress
+## December 2026 edition
 
-**All four tools have been run; the results are not written up yet.** The setup was published for
-review before the run, so that the makers of the tools we compare argent with could tell us what is
-wrong or unfair about how their tool is set up before any number existed. argent 0.36.0, agent-device
-0.21.46 and Mobile MCP 1.0.21, the releases current on 2026-12-02, were run on 2026-12-02 and 2026-12-03
-beside the no-tool control: 960 runs, all judged, in
+The setup was published for review before the run, so that the makers of the tools we compare argent
+with could tell us what is wrong or unfair about how their tool is set up before any number existed.
+argent 0.36.0, agent-device 0.21.46 and Mobile MCP 1.0.21, the releases current on 2026-12-02, were run
+on 2026-12-02 and 2026-12-03 beside the no-tool control: 960 runs, all judged, in
 [`results/editions/2026-12/`](results/editions/2026-12/). argent 0.34.0 and agent-device 0.21.40,
 run on 2026-11-20, stay there as cells of their own ([`docs/editions.md`](docs/editions.md)).
 
@@ -30,7 +29,7 @@ Four tasks were reworded during the run because their prompt and their success c
 the Bluesky surface was fixed so that feed images load; every affected run was re-run for every tool.
 [`docs/history.md`](docs/history.md#data-that-was-thrown-away-and-why) has the details.
 
-| | December 2026 | August 2026 (published) |
+| | December 2026 | August 2026 |
 | --- | --- | --- |
 | Agent harness | [OpenCode](https://opencode.ai) 2.3.0, MCP tools loaded on demand ("code mode") | OpenCode 1.4.3, every MCP tool schema in every request |
 | Models | `claude-haiku-5-5` and `gpt-6-luna`, each at low and high reasoning effort | haiku-4.5 and gpt-5.4-mini, low and high |
@@ -38,9 +37,6 @@ the Bluesky surface was fixed so that feed images load; every affected run was r
 | Judge | GPT-6.1 Sol, vision, temperature 0 | GPT-5.4, vision, temperature 0 |
 | Tasks | 60: Bluesky 1.122.0 (30) and Element iOS 1.11.40 (30) | the same 60 |
 | Matrix | 4 models x 4 tools x 60 tasks = 960 runs, one attempt each | 720 runs |
-
-All three are the releases current on 2026-12-02. If a newer release of your tool should be the one
-measured, say so and we will pin that.
 
 ### How each tool is set up
 
@@ -98,55 +94,13 @@ history of the harness.
 
 ### Telling us what is wrong
 
-Open an issue or a pull request against this branch. The things we most want to hear:
+Open an issue or a pull request. The things we most want to hear:
 
 - your tool is installed, configured or invoked in a way you would not recommend;
 - the agent is missing guidance your tool expects it to have, or is given guidance you would not ship;
-- a newer version should be the one measured;
+- a newer release should be the one measured in the next edition;
 - something in the harness (the preamble, tool loading, the preload rule, the timeout, the judge)
   favours one tool over another.
-
-## August 2026 edition: what the numbers say
-
-These are the published results of the previous edition: gpt-5.4-mini and haiku-4.5 on OpenCode 1.4.3,
-argent 0.15.0 and agent-device 0.17.6, judged by GPT-5.4. Nothing here is compared with the December
-2026 edition, which changes the harness, the models, the tool versions and the judge.
-
-720 runs: 4 model configurations x 3 tool conditions x 60 tasks, one attempt each.
-
-| Model | Tool | Completion | Cost / run | Time / run |
-| --- | --- | ---: | ---: | ---: |
-| haiku-4.5 (high) | argent | 97.5% | $0.219 | 75s |
-| gpt-5.4-mini (high) | argent | 95.0% | $0.134 | 76s |
-| haiku-4.5 (low) | argent | 94.2% | $0.195 | 66s |
-| gpt-5.4-mini (high) | agent-device | 85.0% | $0.096 | 121s |
-| haiku-4.5 (low) | agent-device | 84.2% | $0.131 | 142s |
-| haiku-4.5 (high) | agent-device | 83.3% | $0.153 | 133s |
-| gpt-5.4-mini (low) | argent | 82.5% | $0.139 | 90s |
-| gpt-5.4-mini (low) | agent-device | 82.5% | $0.059 | 80s |
-| gpt-5.4-mini (high) | no tool | 45.8% | $0.618 | 668s |
-| gpt-5.4-mini (low) | no tool | 15.8% | $0.101 | 128s |
-| haiku-4.5 (low) | no tool | 15.0% | $0.584 | 558s |
-| haiku-4.5 (high) | no tool | 11.7% | $0.620 | 583s |
-
-Completion scores a success as 1, a partial as 0.5 and a failure as 0.
-
-The headline is that the tool dominates the model. Averaged over every model, agents scored 92.3%
-with argent, 83.8% with agent-device and 22.1% with no device-control tool at all. Turning
-reasoning effort up doesn't rescue a bad surface: haiku-4.5 on high effort with no tool finishes
-11.7% of tasks, taking 583 seconds and $0.62 a run to do it, while the same model on *low* effort
-reaches 84.2% with agent-device and 94.2% with argent - for a third of the cost or less, and in 66
-seconds a run in argent's case. The cheapest cell in the whole table (gpt-5.4-mini low + agent-device, $0.059)
-beats the most expensive one (gpt-5.4-mini high + no tool, $0.618) by 37 points of completion at a
-tenth of the cost.
-
-The no-tool baseline is not a strawman. Those agents get a POSIX shell, the full Xcode
-command-line toolchain and `xcrun simctl` - screenshots, launch, terminate, `openurl`, `ui`, the
-lot - described neutrally, with no suggestion of how to use it. What they don't get is a way to make
-it pay off. Three of the four no-tool cells grind: a median of 67-71 shell calls per task, up to 197
-in one run, and 27 of 60 runs hitting the 15-minute wall in the gpt-5.4-mini high cell alone. The
-fourth fails the opposite way - gpt-5.4-mini on low effort gives up early, a median of 19 calls in 94
-seconds, and lands at 15.8%. Grinding and quitting both end in the same place.
 
 ## What a task looks like
 
