@@ -2,8 +2,8 @@
 //
 // An edition is a self-contained dataset (docs/editions.md), and the site is static: every edition is
 // prerendered to its own copy of each page. The edition the site opens on is served at the root; any
-// other lives under `/e/<id>/`. Switching edition is therefore a navigation, not a re-derivation - the
-// page that arrives carries that edition's payload, and nothing on it can mix two editions' runs.
+// other lives under `/e/<id>/`. Switching edition swaps in that page's payload (ui/Editions.tsx), not a
+// re-derivation - the payload carries that edition's data, and nothing on it can mix two editions' runs.
 //
 // `vite dev` has no prerendered pages, so there the edition travels as `?edition=<id>` and
 // shared/bootstrap.ts assembles the payload for it.

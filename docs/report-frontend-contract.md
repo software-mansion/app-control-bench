@@ -117,8 +117,9 @@ Every resource above is **per edition** ([`editions.md`](editions.md)): the expo
 dataset under `data/v1/editions/<id>/` (screenshots under `artifacts/<id>/`), and each edition's
 `BuildManifest.dataRoot` / `artifactRoot` point there, so every derived path stays inside the edition. The
 prerender emits each page once per edition - the default edition at the site root, any other under
-`/e/<id>/` - and the edition control navigates between them (`web/src/shared/editions.ts`). No page loads
-two editions' data, so no aggregate can mix them.
+`/e/<id>/` - and the edition control moves between them (`web/src/shared/editions.ts`). It does so in place,
+by fetching the other edition's page and rendering the payload embedded in it (`web/src/ui/Editions.tsx`),
+which replaces the page's data rather than adding to it, so no aggregate can mix two editions.
 
 The report does not load `RunIndex` to render itself: Node already derived its default view during prerendering. It fetches the index only when a reader picks a tool version other than `catalog.defaultToolIds`, because that view was never prerendered — and then re-derives it with the same `deriveReportView`, rather than shipping a second aggregation or a prerendered view per version combination.
 
