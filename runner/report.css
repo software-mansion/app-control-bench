@@ -3996,17 +3996,12 @@ body {
   padding-left: 0;
   padding-right: 0;
 }
-.run-explorer-page .site-footer {
-  width: calc(100% - 64px);
-  max-width: calc(1180px - 64px);
-  margin-left: auto;
-  margin-right: auto;
-}
 .run-explorer-page .site-nav,
 .rx-page-head,
-#run-explorer-root {
+#run-explorer-root,
+.run-explorer-page .site-footer {
   /* The report's column: its hero is inset by --nav-inset and its stage capped at 1520px
-     (.benchmark-stage). The header, the intro and the table all take that width, so the header and the
+     (.benchmark-stage). The header, the intro, the table and the footer all take that width, so the header and the
      rule under it keep their width when the reader changes page. The inset is a margin, not padding:
      padding would carry the header's bottom border out past its content. */
   box-sizing: border-box;
@@ -4997,9 +4992,6 @@ html.rx-modal-open {
   display: none;
 }
 @media (max-width: 700px) {
-  .run-explorer-page .site-footer {
-    width: calc(100% - 36px);
-  }
   .rx-page-head {
     padding-top: 34px;
     padding-bottom: 26px;
