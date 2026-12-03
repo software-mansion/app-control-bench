@@ -649,9 +649,16 @@ export function scatterSvg(
   tools: readonly Tool[],
   layout: ScatterLayout = 'desktop',
   requestedScale: PriceScale = 'log',
+  /** The width the plot is shown at, in CSS px. The desktop canvas takes it, so the plot fills its card
+   *  at 1:1 (text keeps its size) instead of scaling a fixed 920px canvas; omitted, the canvas is 920. */
+  fitWidth?: number,
 ): ScatterGeometry {
   const plotted = points.filter(isPlotted);
-  const canvas = SCATTER_CANVASES[layout];
+  const base = SCATTER_CANVASES[layout];
+  const canvas =
+    layout === 'desktop' && fitWidth && fitWidth > base.width
+      ? { ...base, width: Math.round(fitWidth) }
+      : base;
   const { width, height, margin } = canvas;
   const pw = width - margin.left - margin.right;
   const ph = height - margin.top - margin.bottom;

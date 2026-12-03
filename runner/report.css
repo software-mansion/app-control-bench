@@ -651,8 +651,7 @@ html:not([data-tw-fail="on"]) .onfail{display:none}
 /* price vs success scatter (inline SVG) */
 .scatterwrap {
   width: 100%;
-  max-width: 960px;
-  margin: 2px auto 0;
+  margin: 2px 0 0;
 }
 .scatterlegend {
   display: flex;
@@ -660,7 +659,6 @@ html:not([data-tw-fail="on"]) .onfail{display:none}
   flex-wrap: wrap;
   gap: 18px 54px;
   width: 100%;
-  max-width: 960px;
   margin: 0 0 16px;
   color: var(--mut);
   font-family: var(--mono);
@@ -2777,7 +2775,6 @@ body {
   letter-spacing: normal;
 }
 .section-intro p {
-  max-width: 680px;
   margin: 20px 0 0;
   color: var(--feedback-muted);
   font-size: var(--fs-12);
@@ -3632,7 +3629,6 @@ body {
   line-height: var(--lh-prose);
 }
 .method-limit-note {
-  max-width: 820px;
   margin: 32px 0 0;
   color: var(--mut);
   font-size: var(--fs-12);
@@ -4037,7 +4033,6 @@ body {
   letter-spacing: normal;
 }
 .rx-page-head h1 {
-  max-width: 680px;
   margin: 0;
   color: var(--feedback-ink);
   font-family: var(--grotesque);
@@ -4047,7 +4042,6 @@ body {
   line-height: 1.2;
 }
 .rx-page-head p {
-  max-width: 680px;
   margin: 20px 0 0;
   color: var(--feedback-muted);
   font-family: var(--grotesque);

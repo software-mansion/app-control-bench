@@ -4,7 +4,7 @@
 //
 // Geometry comes from web/src/shared/scatter.ts as data; nothing here computes a coordinate.
 import { Fragment } from 'preact';
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 
 import type { ReportView, Tool } from '../shared/contract';
 import { COST_UNIT, fmtCoord } from '../shared/format';
@@ -40,6 +40,22 @@ function useScatterLayout(): ScatterLayout {
   }, []);
 
   return layout;
+}
+
+/** The width of the element `ref` is attached to, kept current as the card resizes. */
+function useFitWidth(): { ref: (el: HTMLDivElement | null) => void; width: number | undefined } {
+  const [width, setWidth] = useState<number | undefined>(undefined);
+  const observer = useRef<ResizeObserver | null>(null);
+  const ref = useCallback((el: HTMLDivElement | null) => {
+    observer.current?.disconnect();
+    observer.current = null;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const measure = () => setWidth(Math.round(el.clientWidth) || undefined);
+    observer.current = new ResizeObserver(measure);
+    observer.current.observe(el);
+    measure();
+  }, []);
+  return { ref, width };
 }
 
 function active(sel: Selection): boolean {
@@ -87,10 +103,11 @@ export function CostEfficiencyPlot({ view, tools }: { view: ReportView; tools: T
   const tipFrameRef = useRef<number | null>(null);
   const layout = useScatterLayout();
   const [scale, setScale] = useState<PriceScale>('log');
+  const fitWidth = useFitWidth();
 
   const geometry = useMemo(
-    () => scatterSvg(view.scatter.points, tools, layout, scale),
-    [view.scatter, tools, layout, scale],
+    () => scatterSvg(view.scatter.points, tools, layout, scale, fitWidth.width),
+    [view.scatter, tools, layout, scale, fitWidth.width],
   );
   const logAvailable = useMemo(() => canLogScale(view.scatter.points), [view.scatter.points]);
   const legend = useMemo(() => scatterLegend(view.scatter.points, tools), [view.scatter.points, tools]);
@@ -304,7 +321,7 @@ export function CostEfficiencyPlot({ view, tools }: { view: ReportView; tools: T
           )}
         </div>
         <section class="panel">
-          <div class="scatterwrap">
+          <div class="scatterwrap" ref={fitWidth.ref}>
             <svg
               viewBox={`0 0 ${width} ${height}`}
               class={`scatter scatter--${layout}`}
