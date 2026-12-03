@@ -253,7 +253,7 @@ export type ReportInitial = {
 
 // ---------------------------------------------------------------------------------------------
 // ReportView — the output of the one derivation. Every number the report page renders lives here,
-// so hero, findings, leaderboard, matrix, breakdowns and scatter describe the same eligible models.
+// so the metric strip, leaderboard, matrix and scatter describe the same eligible models.
 // ---------------------------------------------------------------------------------------------
 
 /** A mean plus the number of runs it was computed over. `value: null` renders as "n/a". */
@@ -266,12 +266,22 @@ export type LeaderRow = {
   modelId: string;
   toolId: string;
   completion: number;
+  /**
+   * An approximate 95% interval for `completion`: the Wilson score interval, treating the score as a
+   * proportion of `n` runs (a partial counts as half a success). Each task runs once, so this is the
+   * noise of sampling these tasks, not of re-running them.
+   */
+  completionLow: number;
+  completionHigh: number;
+  /** Mean wall time over the same runs as `completion` and `avgPrice` — failures and timeouts included. */
   avgSeconds: number | null;
+  /** Mean wall time over successful runs only, for hover text. */
+  avgSecondsSuccess: number | null;
   avgPrice: number | null;
   n: number;
   /**
-   * Graded-verdict counts behind `completion`, for the leaderboard's composition bar
-   * (`report.py:2196-2205`). Graded only — `error` has no segment, exactly as the bar is drawn today.
+   * Graded-verdict counts behind `completion`, for the leaderboard's composition bar.
+   * Graded only — `error` has no segment, exactly as the bar is drawn today.
    */
   distribution: Record<GradedVerdict, number>;
 };
@@ -306,39 +316,10 @@ export type MatrixRow = {
   cells: MatrixCell[];
 };
 
-export type BarItem = {
-  label: string;
-  value: number | null;
-  n: number;
-  /** Set on per-model bars, which show the provider mark beside the name. */
-  modelId: string | null;
-};
-
-export type BreakdownPanel = {
-  title: string;
-  /**
-   * `time_bars` and `cost_bars` are not symmetric, so the renderer has to know which it is drawing.
-   * `time_bars` (report.py:266) treats a falsy value as "n/a" and leaves zeros out of the bar-scaling
-   * max; `cost_bars` (290) tests only for null, so a zero renders as "free" and does scale the bars.
-   */
-  kind: 'cost' | 'time';
-  items: BarItem[];
-  compact: boolean;
-};
-
-export type ScatterPoint = {
-  label: string;
-  toolId: string;
-  price: number | null;
-  completion: number | null;
-  n: number;
-  family: string;
-};
-
 export type ReportView = {
   /**
    * Copied off `RunIndex.scoring` so components never need the index itself. The methodology panel
-   * prints the weight behind an example's verdict, and the breakdown caption names the baseline tool.
+   * prints the weight behind an example's verdict, and the metric strip marks the baseline tool.
    */
   scoringWeights: ScoringPolicy['weights'];
   baselineToolId: string;
@@ -346,8 +327,6 @@ export type ReportView = {
   scoredCount: number;
   verdictDistribution: Record<string, number>;
   leaders: LeaderRow[];
-  /** leaders[0], or null when nothing is scored yet. */
-  best: LeaderRow | null;
   toolScores: Array<{ toolId: string } & Stat>;
   modelScores: Array<{ modelId: string } & Stat>;
   baseline: Stat;
@@ -361,11 +340,6 @@ export type ReportView = {
     overallRow: StaleStat[];
     /** Top cell value across every eligible model; the denominator for `MatrixCell.heat`. */
     max: number;
-  };
-  breakdowns: BreakdownPanel[];
-  scatter: {
-    /** One point for every eligible model and tool. */
-    points: ScatterPoint[];
   };
 };
 

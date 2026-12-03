@@ -1,13 +1,8 @@
-// The report page. Every number comes from one fixed `ReportView`, so hero, findings, leaderboard,
-// matrix, breakdowns and the scatter describe the same set of eligible models.
-//
-// The markup mirrors runner/report.py:2104-2340 class for class: report.css is unchanged and 794 lines
-// of it target this DOM.
+// The report page. Every number comes from one fixed `ReportView`, so the metric strip, leaderboard,
+// matrix and the scatter describe the same set of eligible models.
 import { useCallback, useEffect, useMemo, useState } from "preact/hooks";
 
 import type {
-  BarItem,
-  BreakdownPanel,
   BuildManifest,
   LeaderRow,
   MatrixCell,
@@ -27,7 +22,6 @@ import {
   fmtTime,
   pct,
   pct1,
-  pyRound,
 } from "../shared/format";
 import { deriveReportView } from "../shared/metrics";
 import { fetchJson } from "../shared/resources";
@@ -42,11 +36,12 @@ import {
   visibleToolIds,
   type VersionSelection,
 } from "../ui/ToolVersions";
+import { ModelLabel, type RunState, StatusChip, ToolLabel } from "../ui/Labels";
 import { ProviderLogo } from "../ui/ProviderLogo";
-import { CostEfficiencyPlot } from "./CostEfficiencyPlot";
-import { DitheredGradientBar } from "./DitheredGradientBar";
+import { EfficiencyPlot } from "./EfficiencyPlot";
 import { HeroDither } from "./HeroDither";
-import swmMark from "../assets/swm-mark-outline-left-top.svg";
+import { MetricStrip } from "./MetricStrip";
+import swmLogo from "../assets/swm-logo.svg";
 
 type Lookup = {
   model: (id: string) => Model | undefined;
@@ -151,7 +146,7 @@ function ToolVersionBar({ state, manifest }: { state: VersionState; manifest: Bu
       {state.status !== "ready" && (
         <span class="tool-versions-note" role="status">
           {state.status === "loading"
-            ? "loading runs…"
+            ? "Loading runs…"
             : "Could not load the other versions — showing the default."}
         </span>
       )}
@@ -159,124 +154,35 @@ function ToolVersionBar({ state, manifest }: { state: VersionState; manifest: Bu
   );
 }
 
-function ModelEffortLabel({ model }: { model: Model }) {
-  const effortSuffix = model.effort ? ` (${model.effort})` : "";
-  if (!effortSuffix || !model.label.endsWith(effortSuffix)) {
-    return <>{model.label}</>;
-  }
-
-  return (
-    <>
-      {model.label.slice(0, -effortSuffix.length)}
-      {/* The gap is a margin, not the suffix's leading space: inside a flex row (the leaderboard's
-          .rank-model) a flex item's leading whitespace is dropped. */}
-      <span class="model-effort">{effortSuffix.trimStart()}</span>
-    </>
-  );
-}
-
-/** The provider mark plus the model's label, as `mlogo(m) + mlabel(m)` produced. */
-function ModelName({
-  model,
-  separateEffort = false,
-}: {
-  model: Model | undefined;
-  separateEffort?: boolean;
-}) {
-  if (!model) return null;
-  return (
-    <>
-      <ProviderLogo provider={model.provider} />
-      {separateEffort ? <ModelEffortLabel model={model} /> : model.label}
-    </>
+/** A catalog model drawn the one way every page draws it: provider mark, name, muted effort. */
+function ModelCell({ model, id }: { model: Model | undefined; id: string }) {
+  return model ? (
+    <ModelLabel base={model.base} effort={model.effort} provider={model.provider} />
+  ) : (
+    <>{id}</>
   );
 }
 
 // ---------------------------------------------------------------------------- hero + findings
 
-function Hero({
-  view,
-  lookup,
-}: {
-  view: ReportView;
-  lookup: Lookup;
-}) {
-  const best = view.best;
-  const lead =
-    "Compare models, tools, cost, and test runs across real iOS app-control tasks.";
+function Hero() {
   return (
-    <>
-      <section
-        class="hero-copy benchmark-copy"
-        aria-labelledby="benchmark-title"
-      >
-        <p>
-          Created by
-          <img
-            src={swmMark}
-            alt="Software Mansion"
-            class="swm-mark"
-          />
-        </p>
-        <h1 id="benchmark-title">AppControlBench</h1>
-        <p class="hero-lead">{lead}</p>
-      </section>
-      <div class="winner-host">
-        {best && <BestSummary best={best} lookup={lookup} />}
-      </div>
-    </>
-  );
-}
-
-function BestSummary({ best, lookup }: { best: LeaderRow; lookup: Lookup }) {
-  const model = lookup.model(best.modelId);
-  const version = lookup.tool(best.toolId)?.version;
-
-  return (
-    <aside
-      class="winner winner-plate winner-plate--signal"
-      aria-labelledby="winner-title"
+    <section
+      class="hero-copy benchmark-copy"
+      aria-labelledby="benchmark-title"
     >
-      <div class="winner-plate-surface" aria-hidden="true"></div>
-      <div class="winner-plate-topline">
-        <h2 id="winner-title">BEST CONFIGURATION</h2>
-      </div>
-      <div class="winner-plate-result">
-        <p>
-          <strong>{pyRound(best.completion * 100)}</strong>
-          <span>%</span>
-          <small>completion</small>
-        </p>
-        <dl>
-          <div>
-            <dt>cost / {COST_UNIT}</dt>
-            <dd title={fmtCostPerRun(best.avgPrice)}>
-              {fmtCost(best.avgPrice)}
-            </dd>
-          </div>
-          <div>
-            <dt>time / run</dt>
-            <dd>{fmtTime(best.avgSeconds)}</dd>
-          </div>
-        </dl>
-      </div>
-      <div class="winner-plate-pair">
-        <div>
-          <span>MODEL</span>
-          <strong>
-            <ModelName model={model} />
-          </strong>
-        </div>
-        <b aria-label="paired with">×</b>
-        <div>
-          <span>TOOL</span>
-          <strong>
-            {lookup.toolLabel(best.toolId)}
-            {version && <>&nbsp;<small>v{version}</small></>}
-          </strong>
-        </div>
-      </div>
-    </aside>
+      <p>
+        Created by
+        <a href="https://swmansion.com/" target="_blank" rel="noopener">
+          <img src={swmLogo} alt="Software Mansion" class="swm-logo" />
+        </a>
+      </p>
+      <h1 id="benchmark-title">AppControlBench</h1>
+      <p class="hero-lead">
+        Compare models, tools, cost, and test runs across real iOS{" "}
+        <span class="nowrap">app-control</span> tasks.
+      </p>
+    </section>
   );
 }
 
@@ -343,6 +249,18 @@ function OutcomeBreakdown({ row }: { row: LeaderRow }) {
   );
 }
 
+/**
+ * Standard competition ranks ("1, 2, 2, 4"): a configuration shares its rank with every other at the
+ * same completion score. `leaders` is already sorted, so equal scores are adjacent.
+ */
+function ranks(rows: LeaderRow[]): number[] {
+  return rows.map((row, i) => {
+    let first = i;
+    while (first > 0 && rows[first - 1].completion === row.completion) first -= 1;
+    return first + 1;
+  });
+}
+
 function HeroLeaderboard({
   view,
   lookup,
@@ -354,9 +272,10 @@ function HeroLeaderboard({
   versions: VersionState;
   manifest: BuildManifest;
 }) {
-  const top = view.leaders.slice(0, 10);
+  const rows = view.leaders;
+  const rankOf = ranks(rows);
   return (
-    <section class="leaderboard-section">
+    <>
       <div class="hero-leaderboard-intro">
         <div class="benchmark-hero-shell">
           <HeroDither />
@@ -364,39 +283,38 @@ function HeroLeaderboard({
           <div class="benchmark-vignette" aria-hidden="true" />
           <div class="benchmark-stage">
             <Nav page="report" manifest={manifest} />
-            <Hero view={view} lookup={lookup} />
+            <Hero />
           </div>
         </div>
-        <header class="section-intro" id="leaderboard">
-          <div>
-            <h2>Leaderboard</h2>
-            <p>
-              Completion assigns 1 to success, 0.5 to partial, and 0 to failure.
-              Ties are broken by mean time on successful runs.
-            </p>
-          </div>
-          {/* Above the first number on the page, because it governs every number below it. */}
-          <ToolVersionBar state={versions} manifest={manifest} />
-        </header>
       </div>
+      <MetricStrip view={view} lookup={lookup} tools={versions.tools}>
+        {/* Above the first number on the page, because it governs every number below it. */}
+        <ToolVersionBar state={versions} manifest={manifest} />
+      </MetricStrip>
+      <section class="leaderboard-section">
+        <SectionHeader title="Leaderboard" id="leaderboard">
+          Completion assigns 1 to success, 0.5 to partial, and 0 to failure. Configurations with the
+          same completion share a rank and are listed fastest first. Time and cost are means over
+          all runs.
+        </SectionHeader>
       <div class="leaderboard-wrap">
         <table class="leaderboard">
           <thead>
             <tr>
               <th>Rank</th>
-              <th>Configuration</th>
+              <th>Model</th>
               <th>Tool</th>
               <th>Completion</th>
-              <th>Time / run</th>
-              <th>Cost / {COST_UNIT}</th>
+              <th>Time per run</th>
+              <th>Cost per {COST_UNIT}</th>
               <th>
                 Task outcomes
               </th>
             </tr>
           </thead>
           <tbody>
-            {top.map((row, i) => {
-              const rank = i + 1;
+            {rows.map((row, i) => {
+              const rank = rankOf[i];
               const version = lookup.tool(row.toolId)?.version;
               return (
                 <tr
@@ -406,24 +324,22 @@ function HeroLeaderboard({
                   <td class="rank-pos">{String(rank).padStart(2, "0")}</td>
                   <th scope="row">
                     <span class="rank-model">
-                      <ModelName
-                        model={lookup.model(row.modelId)}
-                        separateEffort
-                      />
+                      <ModelCell model={lookup.model(row.modelId)} id={row.modelId} />
                       <span class="leaderboard-mobile-tool">
-                        · {lookup.toolLabel(row.toolId)}
-                        {version && ` v${version}`}
+                        <ToolLabel label={lookup.toolLabel(row.toolId)} version={version} />
                       </span>
                     </span>
                   </th>
                   <td class="lb-tool">
-                    <span class="rank-tool">
-                      {lookup.toolLabel(row.toolId)}
-                    </span>
-                    {version && <small>v{version}</small>}
+                    <ToolLabel label={lookup.toolLabel(row.toolId)} version={version} />
                   </td>
                   <td class="lb-completion num">{pct1(row.completion)}</td>
-                  <td class="lb-time num">{fmtTime(row.avgSeconds)}</td>
+                  <td
+                    class="lb-time num"
+                    title={`${fmtTime(row.avgSecondsSuccess)} over successful runs only`}
+                  >
+                    {fmtTime(row.avgSeconds)}
+                  </td>
                   <td
                     class="lb-cost num"
                     title={fmtCostPerRun(row.avgPrice)}
@@ -434,11 +350,11 @@ function HeroLeaderboard({
                     <OutcomeBreakdown row={row} />
                     <div class="leaderboard-mobile-metrics">
                       <span>
-                        <small>Time / run</small>
+                        <small>Time per run</small>
                         <b>{fmtTime(row.avgSeconds)}</b>
                       </span>
                       <span>
-                        <small>Cost / {COST_UNIT}</small>
+                        <small>Cost per {COST_UNIT}</small>
                         <b title={fmtCostPerRun(row.avgPrice)}>
                           {fmtCost(row.avgPrice)}
                         </b>
@@ -451,17 +367,18 @@ function HeroLeaderboard({
           </tbody>
         </table>
       </div>
-    </section>
+      </section>
+    </>
   );
 }
 
 // ---------------------------------------------------------------------------- matrix
 
-/** "stale - pending re-run", naming the older version when the score was borrowed from one. */
+/** "Stale, awaiting re-run", naming the older version when the score was borrowed from one. */
 function staleLabel(cell: StaleStat, lookup: Lookup): string {
-  if (!cell.staleToolId) return "stale - pending re-run";
+  if (!cell.staleToolId) return "Stale, awaiting re-run";
   const version = lookup.tool(cell.staleToolId)?.version;
-  return `stale (${version ? `v${version}` : "unversioned"}) - pending re-run`;
+  return `Stale from ${version ? `v${version}` : "an unversioned run"}, awaiting re-run`;
 }
 
 const STALE_TITLE =
@@ -473,7 +390,7 @@ function MatrixRowCells({ row, lookup }: { row: MatrixRow; lookup: Lookup }) {
       <th class="rh sub">{row.label}</th>
     ) : row.modelId ? (
       <th class="rh">
-        <ModelName model={lookup.model(row.modelId)} separateEffort />
+        <ModelCell model={lookup.model(row.modelId)} id={row.modelId} />
       </th>
     ) : (
       <th class="rh">
@@ -490,7 +407,7 @@ function MatrixRowCells({ row, lookup }: { row: MatrixRow; lookup: Lookup }) {
       {row.cells.map((cell, i) =>
         cell.value === null && cell.n === 0 ? (
           <td key={i} class="mc empty">
-            pending
+            Not run
           </td>
         ) : cell.stale ? (
           <td key={i} class="mc stale" title={STALE_TITLE}>
@@ -734,25 +651,23 @@ function ComparisonMatrix({
 }) {
   return (
     <section class="compare-section" id="compare">
-      <SectionHeader
-        title="Tool comparison"
-        explain="Completion score by model and tool, partial outcomes at half credit. Every judged run counts, failures included; judge errors do not. Where a version has no current result, the newest older one (an earlier harness or tool version) is shown instead, marked stale - pending re-run."
-      />
+      <SectionHeader title="Tool comparison">
+        Completion score by model and tool, partial outcomes at half credit. Every judged run
+        counts, failures included; judge errors do not. Where a version has no current result, the
+        newest older one (an earlier harness or tool version) is shown instead, marked stale.
+      </SectionHeader>
       <MobileToolComparison view={view} lookup={lookup} />
       <div class="matrix-wrap">
         <section class="hero" id="stat-hero">
           <table class="mt">
             <thead>
               <tr>
-                <th class="rh">model</th>
+                <th class="rh">Model</th>
                 {view.matrix.toolIds.map((toolId) => {
                   const tool = lookup.tool(toolId);
                   return (
                     <th key={toolId}>
-                      {tool?.label ?? toolId}
-                      {tool?.version && (
-                        <span class="tvh">v{tool.version}</span>
-                      )}
+                      <ToolLabel label={tool?.label ?? toolId} version={tool?.version} />
                     </th>
                   );
                 })}
@@ -765,7 +680,7 @@ function ComparisonMatrix({
             </tbody>
             <tfoot>
               <tr>
-                <th class="rh ov">overall</th>
+                <th class="rh ov">Overall</th>
                 {view.matrix.overallRow.map((cell, i) => (
                   <td
                     key={i}
@@ -783,101 +698,6 @@ function ComparisonMatrix({
             </tfoot>
           </table>
         </section>
-      </div>
-    </section>
-  );
-}
-
-// ---------------------------------------------------------------------------- breakdowns
-
-/**
- * One bar panel. `time_bars` and `cost_bars` disagree about zero and the renderer must too: a
- * zero-second time is "n/a" and does not scale the bars, a zero cost is "free" and does.
- */
-function BarPanel({
-  panel,
-  lookup,
-}: {
-  panel: BreakdownPanel;
-  lookup: Lookup;
-}) {
-  const isCost = panel.kind === "cost";
-  const shown = (item: BarItem) =>
-    isCost ? item.value !== null : Boolean(item.value);
-  const scaling = panel.items.filter(shown).map((item) => item.value as number);
-  const max = scaling.length ? Math.max(...scaling) : null;
-  return (
-    <section class={panel.compact ? "panel compact" : "panel"}>
-      <h3>{panel.title}</h3>
-      <div class="bars">
-        {panel.items.map((item) => {
-          const model = item.modelId ? lookup.model(item.modelId) : undefined;
-          const label = (
-            <span class="blab">
-              {item.modelId && (
-                <ProviderLogo
-                  provider={lookup.model(item.modelId)?.provider ?? null}
-                />
-              )}
-              <span class="bname">
-                {model ? <ModelEffortLabel model={model} /> : item.label}
-              </span>
-            </span>
-          );
-          if (!shown(item)) {
-            return (
-              <div class="brow" key={item.label}>
-                {label}
-                <span class="btrack dithered-gradient" />
-                <span class="bval na">n/a</span>
-              </div>
-            );
-          }
-          const value = item.value as number;
-          const width = max ? (value / max) * 100 : 0;
-          return (
-            <div class="brow" key={item.label}>
-              {label}
-              <span class="btrack dithered-gradient has-origin">
-                <DitheredGradientBar
-                  label={`${item.label}: ${isCost ? `${fmtCost(value)} per ${COST_UNIT}` : fmtTime(value)}`}
-                  segments={[{ width: width / 100, color: "--ink" }]}
-                />
-              </span>
-              <span
-                class="bval"
-                title={isCost ? fmtCostPerRun(value) : undefined}
-              >
-                {isCost ? fmtCost(value) : fmtTime(value)}
-              </span>
-            </div>
-          );
-        })}
-      </div>
-    </section>
-  );
-}
-
-function Breakdowns({
-  view,
-  lookup,
-}: {
-  view: ReportView;
-  lookup: Lookup;
-}) {
-  return (
-    <section class="breakdowns-section" id="breakdowns">
-      <SectionHeader
-        title="Breakdowns"
-        explain="Average time uses successful runs only - failures, partials and timeouts are excluded. Average cost, per 1,000 tasks, uses the same runs as the completion score, failures included, skipping runs with no price data."
-      />
-
-      <div id="stat-breakdowns">
-        <div class="grid-sm">
-          {view.breakdowns.map((panel) => (
-            <BarPanel key={panel.title} panel={panel} lookup={lookup} />
-          ))}
-        </div>
       </div>
     </section>
   );
@@ -926,9 +746,10 @@ function Methodology({
   const current = examples[active] ?? examples[0];
   return (
     <section class="methodology-section" id="methodology">
-      <header class="section-intro">
-        <h2>Methodology</h2>
-      </header>
+      <SectionHeader title="Methodology">
+        Every run follows the same four steps, ending with a vision model that grades the final
+        screen against a description of the expected result. Pick a task to see one run end to end.
+      </SectionHeader>
       {examples.length > 0 && (
         <div class="method-walkthrough">
           <div class="method-rail">
@@ -938,7 +759,7 @@ function Methodology({
                   <i class="method-step-num">{num}</i>
                   <span class="method-step">{label}</span>
                 </span>
-                <b>{copy}</b>
+                <p>{copy}</p>
               </div>
             ))}
           </div>
@@ -956,10 +777,7 @@ function Methodology({
                     <span class="method-eyebrow">
                       {titleCase(example.app)} · {example.action}
                     </span>
-                    <span class={`method-chip ${example.verdict}`}>
-                      <i />
-                      {example.verdict}
-                    </span>
+                    <StatusChip state={(example.verdict ?? "pending") as RunState} />
                   </span>
                   <span class="method-task-title">{example.title}</span>
                   <span class="method-task-meta">
@@ -976,27 +794,22 @@ function Methodology({
                       <div class="method-detail-meta">
                         <span class="method-eyebrow">{current.taskId}</span>
                         <span>
-                          <b>model</b>{" "}
-                          {lookup.model(current.modelId)?.label ??
-                            current.modelId}
+                          <b>Model</b>{" "}
+                          <ModelCell model={lookup.model(current.modelId)} id={current.modelId} />
                         </span>
                         <span>
-                          <b>tool</b> {lookup.toolLabel(current.toolId)}
-                          {lookup.tool(current.toolId)?.version &&
-                            ` v${lookup.tool(current.toolId)?.version}`}
+                          <b>Tool</b>{" "}
+                          <ToolLabel label={lookup.toolLabel(current.toolId)} version={lookup.tool(current.toolId)?.version} />
                         </span>
                       </div>
                       <p class="method-prompt">{current.prompt}</p>
                       <div class="method-verdict">
-                        <span class={`method-chip ${current.verdict}`}>
-                          <i />
-                          {current.verdict}
-                        </span>
+                        <StatusChip state={(current.verdict ?? "pending") as RunState} />
                         <span class="method-score">
                           {(weights[current.verdict ?? ""] ?? 0).toFixed(1)}
                         </span>
                         <span class="method-meta">
-                          confidence{" "}
+                          Confidence{" "}
                           {current.confidence === null
                             ? "n/a"
                             : current.confidence.toFixed(2).replace(/^0/, "")}
@@ -1043,8 +856,7 @@ export function ReportPage({ initial }: { initial: ReportInitial }) {
       <main id="top">
         <HeroLeaderboard view={view} lookup={lookup} versions={versions} manifest={initial.manifest} />
         <ComparisonMatrix view={view} lookup={lookup} />
-        <Breakdowns view={view} lookup={lookup} />
-        <CostEfficiencyPlot view={view} tools={versions.tools} />
+        <EfficiencyPlot view={view} lookup={lookup} tools={versions.tools} />
         <Methodology
           examples={initial.methodExamples}
           lookup={lookup}

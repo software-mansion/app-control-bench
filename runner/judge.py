@@ -171,7 +171,7 @@ def judge_one(result_dir, task, model, rejudge=False, tasks_rev=None):
                 return prev
         except Exception:
             pass
-    # Atomic: a half-written score.json is unparseable, and report.py's collect() would die on it.
+    # Atomic: a half-written score.json is unparseable, and report_data.py's loader would die on it.
     tmp = score_path + ".tmp"
     with open(tmp, "w") as fh:
         json.dump(verdict, fh, indent=2)

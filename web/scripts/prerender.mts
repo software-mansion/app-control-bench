@@ -211,11 +211,8 @@ function documentHtml(options: {
   } = options;
   const body = bodyClass ? ` class="${bodyClass}"` : '';
   const links = styles.map((href) => `<link rel="stylesheet" crossorigin href="/${href}">`).join('');
-  // data-tw-heatmap and data-tw-heat-curve are load-bearing: runner/report.css:104-126 keys the whole
-  // hero-matrix heatmap off them. data-tw-explain stays absent, which is what keeps the [i] tooltips
-  // rather than inline section captions.
   return (
-    '<!doctype html><html lang="en" data-tw-heatmap="on" data-tw-heat-curve="exp">' +
+    '<!doctype html><html lang="en">' +
     '<head><meta charset="utf-8">' +
     gtmHead() +
     '<meta name="viewport" content="width=device-width,initial-scale=1">' +

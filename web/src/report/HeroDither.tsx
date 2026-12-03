@@ -182,7 +182,6 @@ async function installHeroDither(canvas: HTMLCanvasElement): Promise<HeroDitherH
     pointerSeen = x >= 0 && x <= 1 && y >= 0 && y <= 1;
     if (!pointerSeen) return;
     pointerTarget = [x, y];
-    canvas.parentElement?.querySelector('.benchmark-cursor-hint')?.classList.add('is-hidden');
     requestDraw();
   };
   const onMotionChange = () => {

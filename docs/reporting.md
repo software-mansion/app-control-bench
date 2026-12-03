@@ -48,11 +48,21 @@ Aggregation and rendering live in TypeScript under `web/src/`. `web/src/shared/m
 
 ## What the report contains
 
-- **Evidence-first hero** - the strongest same-model tool lift, with the best configuration's completion,
-  cost and time beside it. Hero, key findings, leaderboard, matrix, breakdowns, and scatter all cover the
-  same fixed set of exporter-eligible models.
-- **Leaderboard** - configurations ranked by strict success, with completion score, successful-run time,
-  cost, and sample size kept beside the ranking.
+- **Hero** - the title and one line on what the benchmark is. It names no winner: which configuration is
+  "best" depends on whether the reader weighs completion, time or cost, so the page shows all three instead.
+- **Results strip** - three charts side by side, completion, time per run and cost per 1,000 tasks, with one
+  bar per model × tool configuration (`web/src/report/MetricStrip.tsx`). Each chart sorts on its own metric,
+  so its top row is the best at that one thing; hovering or focusing a configuration lights it in all three.
+  A bar's colour is its tool (`--tool-*` in `runner/theme.css`, the one place a result takes a hue), so a
+  tool can be followed down three independently sorted charts; the no-tool baseline is a neutral hatch. Completion carries a 95% interval whisker (Wilson, over the
+  configuration's runs). Scales are linear from zero; where a baseline bar would run past 1.5 times the longest
+  tool bar, the scale is set by the tools and the baseline bar is cut at the edge with its full value printed.
+  Tool pills above the charts hide any tool, the baseline included, which refits the scales. Below 1000px,
+  where the charts stack, one shows at a time and metric pills pick it. The edition and tool-version controls sit in the
+  strip's header, above the first number on the page.
+- **Leaderboard** - every configuration, ranked by completion score; configurations with the same score share
+  a rank and are listed fastest first. Time and cost are means over the same runs as completion, failures and
+  timeouts included; hovering a time shows the success-only mean.
 - **Comparison matrix** - completion score, model × tool, with family-grouped parent/child rows (a model's
   effort ladder collapses under its parent).
 - **Editions** - every page shows one edition, a frozen harness, OpenCode version, model roster and judge.
@@ -66,24 +76,23 @@ Aggregation and rendering live in TypeScript under `web/src/`. `web/src/shared/m
   case on `main` today. Choosing a non-default version on the report page fetches `run-index.json` once and
   re-derives every number through the same `deriveReportView` the prerender ran - the default view still
   costs no request. See [`tool-versions.md`](tool-versions.md) for the data format.
-- **Breakdowns** - completion score and average time per task, per tool (top) and per model (bottom). The
-  per-model bars carry the provider's brand mark beside the model name (same monochrome `mlogo` marks as the
-  hero table). There is no by-task-type or by-navigation-category breakdown - `runner/bench.py` records
+- **No single-dimension breakdowns.** Earlier versions averaged time and cost per model and per tool. Those
+  bars mixed configurations that behave nothing alike - a model's no-tool runs, where it builds its own
+  harness, dominated its "time by model" bar - so the results strip compares model × tool pairs instead.
+  There is no by-task-type or by-navigation-category breakdown either - `runner/bench.py` records
   `nav_category` in every `meta.json`, but the report contract leaves it out deliberately
-  (`web/src/shared/contract.ts`), so rendering it would be new scope rather than migration work.
-  **Both per-model breakdowns include the `no tool` baseline** (`ScoringPolicy.baselineToolId`): no-tool runs
-  still use the model and contribute to both its cost and its successful-run time. The per-tool panels, hero
-  table, and scatter also keep the baseline.
-  The panel titles are just `completion score` / `avg time / task`: the top pair is labelled with tool names and
-  the bottom with model names, so a `· by tool` / `· by model` suffix only restates the axis.
-- **Cost is shown per 1,000 tasks** everywhere on the page (`fmtCost` in `web/src/shared/format.ts`): the hero,
-  the leaderboard, the cost panels and the scatter. The data stays in USD per run, and hovering a cost shows that
+  (`web/src/shared/contract.ts`), so rendering it would be new scope.
+- **Cost is shown per 1,000 tasks** everywhere on the page (`fmtCost` in `web/src/shared/format.ts`): the results
+  strip, the leaderboard and the efficiency chart. The data stays in USD per run, and hovering a cost shows that
   per-run figure to four decimals. A run costs fractions of a cent (0.2-2.7 cents in the December 2026 edition),
   so dollars per run rounded nearly everything to `$0.00`.
-- **Cost-efficiency scatter** - x = average price per 1,000 tasks, y = completion score. **One dot per model × tool**
-  (shape encodes the tool: argent = circle, agent-device = square, none = diamond), with a dashed connector
-  tracing each model's effort ladder within a tool. It deliberately does *not* collapse the tools together -
-  that was the point of the most recent commit.
+- **Efficiency chart** - completion against cost per 1,000 tasks, or against time per run (a switch), one
+  point per model × tool, all over the same runs (`web/src/report/EfficiencyPlot.tsx`, geometry in
+  `web/src/shared/efficiency.ts`). Colour is the tool, the same colour the results strip gives it; shape is
+  the model family; the highest effort is filled and a lower one hollow, joined by a thin effort-ladder line.
+  Tool and model chips hide points and refit both axes; the completion axis is zoomed to the points shown
+  rather than starting at zero. The no-tool baseline starts hidden, since its points would stretch both axes
+  far past every tool. There are no permanent labels: hovering or focusing a point shows its numbers.
 - **Per-task grid** - every run, with its `final.png`, a query/filter panel, a coverage bar, and a modal
   showing the parsed transcript.
 - **Methodology** - scoring definitions, judge input, benchmark scope, limitations, and exact provenance.
@@ -114,8 +123,8 @@ rather than the one exporting it.
 ## The theme: one file, no exceptions
 
 **`runner/theme.css` is the only file in the repo allowed to contain a raw style value** - a colour, font
-stack, font size, shadow or z-index. Everything else (`report.css`, `web/src/**`, `dashboard.py`,
-`logos.py`) reaches them through `var(--token)`.
+stack, font size, shadow or z-index. Everything else (`report.css`, `web/src/**`) reaches them
+through `var(--token)`.
 
 ```
 runner/theme.css        every raw value: palette -> semantic -> type -> geometry -> elevation -> motion -> layers
@@ -125,8 +134,8 @@ runner/check_theme.py   the guard: exits non-zero on any hardcoded value. Run it
 
 Both stylesheets are imported by `web/src/styles/index.css`, and Vite emits **one shared hashed
 stylesheet** that both pages link — replacing the 106 KB that used to be inlined into each page
-separately. They stay in `runner/` so the `stylized` branch reskin remains a `theme.css` value swap and
-`dashboard.py` can keep inlining the same file for its independent `--d-*` tokens.
+separately. They stay in `runner/` so the `stylized` branch reskin remains a `theme.css` value swap.
+Both files hold only what the two pages render: a rule or token no page uses is deleted.
 
 - **Reskinning = editing `theme.css` and nothing else.** Changing the accent used to mean touching a CSS
   block, a Python dict and two JS maps.
@@ -151,17 +160,8 @@ separately. They stay in `runner/` so the `stylized` branch reskin remains a `th
   is a separate rule, not a swap of the linear ramp's terms: a browser without CSS `pow()` drops that one
   declaration and keeps the linear heatmap rather than losing the cell background entirely (verified in
   Chromium and WebKit, both of which do resolve it).
-- **The dashboard is a separate product**, not a theme of the report: an operator console (dark, monospace,
-  never published). It collides on token *names* (`--bg`, `--ok`) but shares no values, so it gets its own
-  `--d-*` block in `theme.css`. Do not map it onto the report's semantic tokens - it would repaint white.
 - **Not tokenised on purpose:** one-off padding, margins, grid templates, media-query breakpoints. Those are
   intra-component layout, not theme; a `--sp-9px` used once is indirection, not a design system.
-- **The gear button is not dressed by the tweaks.** It carries its own `--elev-btn`, `--accent-line` border
-  and `--accent` glyph. It used to be `--card` on `--bg` (`#fff` on `#f6f7f9`) behind a `--line` hairline
-  with `box-shadow:var(--tw-shadow)` - and `--tw-shadow` defaults to `none`, because the shadows *tweak* is
-  off by default. So the one control that opens the tweaks panel had its elevation switched off by a setting
-  *inside* that panel, leaving a white square with a ~1%-contrast border alone in the right margin:
-  invisible. Nothing ever covered it - `z-index` was never the problem. Don't rebind it to `--tw-*`.
 
 Run the guard before pushing:
 
@@ -169,10 +169,29 @@ Run the guard before pushing:
 python3 runner/check_theme.py     # exit 1 on any violation; run it by hand, there is no CI
 ```
 
-Known debt, deliberately left alone: the type scale has **16 steps**, several within 0.5px of each other
-(`--fs-4`/`--fs-5`, `--fs-6`/`--fs-7`, `--fs-8`/`--fs-9`) - accidental rather than designed. They are all in
-one place now; collapsing them shifts text metrics, so it is a design decision to make on purpose, not a
-side effect of a refactor.
+### Conventions
+
+Each recurring element has one look, defined once. Change it there, not at a call site.
+
+- **Type:** one face, DM Sans, everywhere except the hero title and the nav wordmark (VT323). No
+  monospace: figures line up through `font-variant-numeric: tabular-nums` on `body`. Five text sizes,
+  picked by role: `--fs-xs` 11px (captions, ticks, counts), `--fs-sm` 12.5px (controls, field labels, chart
+  labels, chips), `--fs-md` 14px (table rows), `--fs-lg` 16px (prose), `--fs-xl` 20px (sub-headings). Above
+  them sit `--fs-metric`, `--fs-section-title` and the hero sizes. No uppercase, tracked labels.
+- **Text colour:** the warm ramp only, `--ink`, `--tx`, `--mut` and `--faint`. Descriptions, notes and
+  secondary labels are `--mut`; `--faint` is for small captions only (rank numbers, "Higher is better"),
+  never for names or full-size text.
+- **Section header:** `SectionHeader` (`web/src/ui/Chrome.tsx`): a title, a visible description, and an
+  optional aside such as the edition and version fields. The run explorer's page header is the same
+  component at `level={1}`. No tooltip headers. Dialog sections use a 14px semibold title, as the charts do.
+- **Model and tool names:** `ModelLabel` and `ToolLabel` (`web/src/ui/Labels.tsx`): the name, then its
+  effort or version in muted text of the same size. Never "(high)". Text-only contexts (aria labels,
+  titles, search) use `modelEffortLabel()`, which follows the same rule.
+- **Run outcome:** `StatusChip`: a 24px tinted pill with a dot, in sentence case ("Passed", "Not run").
+- **Chart controls:** `.pill` inside `.pill-group`: a 28px outlined toggle, ink when pressed. `.pill.is-primary`
+  is the one filled action.
+- **Form fields:** a sentence-case label over a 36px control, on both pages.
+- **Bars:** `--bar-h` (10px) and `--bar-radius` (2px), shared by the results strip and the leaderboard.
 
 ## Deploying
 

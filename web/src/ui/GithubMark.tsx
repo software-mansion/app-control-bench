@@ -1,6 +1,5 @@
-// GitHub mark, ported from `GITHUB_LOGO` in runner/logos.py. Real JSX — no dangerouslySetInnerHTML,
-// per docs/report-frontend-contract.md:298. Used by the Explorer footer's source link
-// (runner/report.py:2452).
+// GitHub mark, first ported from `GITHUB_LOGO` in the retired runner/logos.py. Real JSX — no dangerouslySetInnerHTML,
+// per docs/report-frontend-contract.md:298. Used by the nav's source link.
 
 export function GithubMark() {
   return (

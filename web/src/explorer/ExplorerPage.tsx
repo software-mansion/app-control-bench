@@ -1,4 +1,4 @@
-// The run explorer, ported from RUN_EXPLORER_JS (runner/report.py:933-1354).
+// The run explorer, ported from RUN_EXPLORER_JS (report.py).
 //
 // The behavioural change is what it loads, not what it does. report.py inlined all 713 transcripts —
 // 15.5 MB — to render an 11.8 KB grid. Here the grid comes from the embedded RunIndex, and a run's
@@ -11,8 +11,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import type { BuildManifest, Provenance, RunCell, RunDetail, RunIndex, RunTranscript, Verdict } from '../shared/contract';
 import { runKey } from '../shared/contract';
 import { fmtTime, modelEffortLabel, toolVariantLabels } from '../shared/format';
+import { ModelLabel, StatusChip, STATE_LABEL, ToolLabel } from '../ui/Labels';
 import { loadRunDetail, loadTranscript } from '../shared/resources';
-import { Nav, ReportFooter } from '../ui/Chrome';
+import { Nav, ReportFooter, SectionHeader } from '../ui/Chrome';
 import { EditionField } from '../ui/Editions';
 import {
   ToolVersionFields,
@@ -20,7 +21,6 @@ import {
   hasVersionChoice,
   toolkitGroups,
   visibleToolIds,
-  type ToolkitGroup,
   type VersionSelection,
 } from '../ui/ToolVersions';
 
@@ -90,16 +90,10 @@ export function summarizeTask(
   return summary;
 }
 
-const stateLabel: Record<CellState, string> = {
-  success: 'passed',
-  partial: 'partial',
-  fail: 'failed',
-  error: 'error',
-  pending: 'pending',
-  scoring: 'scoring',
-  stale: 'stale',
-  annulled: 'annulled',
-};
+// Sentence-case in a chip, lower-case inside running text.
+const stateLabel = Object.fromEntries(
+  Object.entries(STATE_LABEL).map(([state, label]) => [state, label.toLowerCase()]),
+) as Record<CellState, string>;
 
 function taskSummaryText(summary: TaskSummary): string {
   return (Object.keys(summary) as CellState[])
@@ -114,20 +108,11 @@ const outcomeLabel: Record<Filters['outcome'], string> = {
   awaiting: 'awaiting results',
 };
 
-function Chip({ state }: { state: CellState }) {
-  const label = state === 'scoring' ? 'scoring' : state === 'pending' ? 'not run' : state;
-  return (
-    <span class={`rx-chip rx-chip-${state}`}>
-      <i />
-      {label}
-    </span>
-  );
-}
 
 function ConfigHead({ config }: { config: Config }) {
   return (
     <>
-      <span class="rx-config-name">{configLabel(config)}</span>
+      <span class="rx-config-name"><ModelLabel base={config.base} effort={config.effort} /></span>
       <span class="rx-config-sub">{configSub(config)}</span>
     </>
   );
@@ -185,7 +170,7 @@ export function ExplorerPage({
     [cellIndex],
   );
 
-  // report.py:2422 — a task appears only if it is annulled or has at least one run that is not pending.
+  // A task appears only if it is annulled or has at least one run that is not pending.
   // Q_EXPLORER shipped that filtered list; here it is derived from the index.
   const tasks = useMemo(() => {
     const live = new Set<string>();
@@ -324,7 +309,7 @@ export function ExplorerPage({
     history.replaceState(null, '', location.pathname + (query ? `?${query}` : ''));
   }, []);
 
-  // ---- filtering (report.py:1019) ----
+  // ---- filtering ----
   const visible = useMemo(() => {
     const q = filters.query.trim().toLowerCase();
     return tasks.filter((task) => {
@@ -391,7 +376,7 @@ export function ExplorerPage({
     [selection, configs, select],
   );
 
-  // ---- keyboard nav (report.py:1341) ----
+  // ---- keyboard nav ----
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -431,23 +416,30 @@ export function ExplorerPage({
       <Nav page="explorer" manifest={manifest} />
       <main id="top">
         <section class="runs-section" id="runs">
-          <header class="rx-page-head">
-            <h1>Run explorer</h1>
-            <p>Discover how configurations handled each task. Choose a small focus set, then inspect every remaining configuration in the field.</p>
-          </header>
+          <SectionHeader
+            level={1}
+            title="Run explorer"
+            aside={
+              <div class="tool-versions" role="group" aria-label="Edition and tool versions">
+                <EditionField manifest={manifest} page="explorer" />
+                {hasVersionChoice(groups) ? (
+                  <ToolVersionFields groups={groups} selection={versions} onChange={setVersion} />
+                ) : null}
+              </div>
+            }
+          >
+            See how every configuration handled each task. Pick a few to compare side by side; the rest
+            stay summarised in the last column.
+          </SectionHeader>
           <div id="run-explorer-root" ref={rootRef}>
             <TaskFilters
-              manifest={manifest}
               filters={filters}
               suites={suites}
-              groups={groups}
-              versions={versions}
               visibleCount={visible.length}
               totalCount={tasks.length}
               onQuery={(query) => setFilters((f) => ({ ...f, query }))}
               onSuite={(suite) => setFilters((f) => ({ ...f, suite }))}
               onOutcome={(outcome) => setFilters((f) => ({ ...f, outcome }))}
-              onVersion={setVersion}
             />
             <section class="rx-frame">
               <div
@@ -592,44 +584,22 @@ function FilterControls({
 }
 
 function TaskFilters({
-  manifest,
   filters,
   suites,
-  groups,
-  versions,
   visibleCount,
   totalCount,
   onQuery,
   onSuite,
   onOutcome,
-  onVersion,
 }: {
-  manifest: BuildManifest;
   filters: Filters;
   suites: string[];
-  groups: ToolkitGroup[];
-  versions: VersionSelection;
   visibleCount: number;
   totalCount: number;
   onQuery: (query: string) => void;
   onSuite: (suite: string) => void;
   onOutcome: (outcome: Filters['outcome']) => void;
-  onVersion: (toolkit: string, value: string) => void;
 }) {
-  // The version fields sit in the filter bar rather than the focus toolbar: they decide which
-  // configurations EXIST for this page, which is a filter, where the toolbar picks among the ones
-  // that do. They inherit the bar's own label/select styling.
-  // A function, not a shared element: the desktop and mobile bars are both in the tree, and one
-  // VNode cannot be mounted in two places.
-  // The edition leads them: it decides which runs exist at all.
-  const versionFields = () => (
-    <>
-      <EditionField manifest={manifest} page="explorer" />
-      {hasVersionChoice(groups) ? (
-        <ToolVersionFields groups={groups} selection={versions} onChange={onVersion} />
-      ) : null}
-    </>
-  );
   return (
     <div class="rx-filterbar">
       <label class="rx-task-search">
@@ -644,13 +614,11 @@ function TaskFilters({
       </label>
       <div class="rx-filter-desktop">
         <FilterControls filters={filters} suites={suites} onSuite={onSuite} onOutcome={onOutcome} />
-        {versionFields()}
       </div>
       <details class="rx-filter-mobile">
         <summary>Filters · {outcomeLabel[filters.outcome]}</summary>
         <div>
           <FilterControls filters={filters} suites={suites} onSuite={onSuite} onOutcome={onOutcome} />
-          {versionFields()}
         </div>
       </details>
       <span class="rx-task-count">
@@ -712,10 +680,9 @@ function Toolbar({
             const c = cfgById.get(id);
             if (!c) return null;
             return (
-              <span class="rx-focus-pill" key={id}>
-                <span>
-                  {configLabel(c)} <small>{configSub(c)}</small>
-                </span>
+              <span class="pill rx-focus-pill" key={id}>
+                <ModelLabel base={c.base} effort={c.effort} />
+                <ToolLabel label={configSub(c)} />
                 <button
                   type="button"
                   aria-label={`Remove ${configLabel(c)} from focus`}
@@ -731,7 +698,7 @@ function Toolbar({
       {/* Focus is full: the picker has nothing to offer, so the whole control goes away. */}
       <div class="rx-add-wrap" ref={wrapRef} hidden={!canAdd}>
         <button
-          class="rx-add rx-add-desktop"
+          class="pill rx-add rx-add-desktop"
           type="button"
           aria-expanded={pickerOpen}
           onClick={onTogglePicker}
@@ -756,7 +723,7 @@ function Toolbar({
               <input
                 id="rx-picker-search"
                 type="search"
-                placeholder="model, effort, or harness"
+                placeholder="Model, effort or tool"
                 value={search}
                 onInput={(e) => setSearch((e.target as HTMLInputElement).value)}
                 ref={searchRef}
@@ -868,7 +835,7 @@ function Matrix({
                     aria-label={`${c ? configLabel(c) : id} ${state} ${metric(cell)}`}
                     onClick={() => onOpen({ level: 'run', taskId: task.id, configId: id })}
                   >
-                    <Chip state={state} />
+                    <StatusChip state={state} />
                     <span class="rx-cell-metric">{metric(cell)}</span>
                   </button>
                 );
@@ -980,10 +947,10 @@ function MobileTaskList({
                         aria-label={`Open ${configLabel(config)} ${configSub(config)} run for ${task.id}: ${stateLabel[state]}`}
                       >
                         <span class="rx-mobile-config">
-                          <span class="rx-mobile-config-name">{configLabel(config)}</span>
+                          <span class="rx-mobile-config-name"><ModelLabel base={config.base} effort={config.effort} /></span>
                           <span class="rx-mobile-config-tool">{config.toolLabel}</span>
                         </span>
-                        <Chip state={state} />
+                        <StatusChip state={state} />
                         <small>{cell?.wallSeconds != null ? fmtTime(cell.wallSeconds) : 'n/a'}</small>
                       </button>
                     );
@@ -1178,21 +1145,16 @@ function TaskPanel({
         <section class="rx-task-summary">
           <h2>{taskId}</h2>
           <span>
-            {task.kind} / {task.app}
+            {task.kind} · {task.app}
           </span>
           <p>{clean(task.prompt)}</p>
-          <div class="rx-summary-chips">
-            <b>
-              {pass}/{configs.length} pass
-            </b>
-            <b class="is-negative">{worst}</b>
-            <b class={effortDelta != null && effortDelta >= 0 ? 'is-positive' : 'is-negative'}>{effort}</b>
-            <b>{med}</b>
+          <div class="rx-summary-facts">
+            {pass}/{configs.length} passed · {worst} · {effort} · {med}
           </div>
         </section>
         <section class="rx-panel-section">
           <div class="rx-fingerprint" style={{ '--rx-fp-cols': axes.length }}>
-            <div class="rx-fp-head">model</div>
+            <div class="rx-fp-head">Model</div>
             {axes.map((axis) => (
               <div
                 class="rx-fp-head"
@@ -1229,13 +1191,13 @@ function TaskPanel({
             ])}
           </div>
           <div class="rx-fp-legend">
-            → effort × harness&nbsp;&nbsp; / &nbsp;&nbsp;↓ {byBase.size} models&nbsp;&nbsp; / &nbsp;&nbsp;all{' '}
-            {configs.length} configurations
+            Columns are effort and tool, rows are the {byBase.size} models: all {configs.length}{' '}
+            configurations.
           </div>
         </section>
         <section class="rx-panel-section">
           <header>
-            <b>BY MODEL</b>
+            <h3>By model</h3>
           </header>
           {[...byBase].map(([base, baseConfigs]) => (
             <div class="rx-model-row" key={base}>
@@ -1258,7 +1220,7 @@ function TaskPanel({
         </section>
         <div class="rx-panel-actions">
           <button
-            class="is-primary"
+            class="pill is-primary"
             type="button"
             onClick={() =>
               firstFailure
@@ -1266,11 +1228,11 @@ function TaskPanel({
                 : announce('No failed run is recorded for this task.')
             }
           >
-            open first failure
+            Open first failure
           </button>
           {canAdd && (
-            <button type="button" onClick={onOpenPicker}>
-              add a config to focus
+            <button class="pill" type="button" onClick={onOpenPicker}>
+              Add to comparison
             </button>
           )}
         </div>
@@ -1323,7 +1285,7 @@ function FieldPanel({
                   <span>
                     <ConfigHead config={c} />
                   </span>
-                  <Chip state={displayState(taskId, c.id)} />
+                  <StatusChip state={displayState(taskId, c.id)} />
                   <small>{cell?.wallSeconds != null ? fmtTime(cell.wallSeconds) : 'n/a'}</small>
                 </button>
               </div>
@@ -1412,15 +1374,15 @@ function RunPanel({
         >
           {taskId}
         </button>
-        <span class="rx-breadcrumb">▸ run</span>
+        <span class="rx-breadcrumb">› Run</span>
       </PanelHead>
       <div class="rx-modal-cols">
         <div class="rx-modal-col">
           <section class="rx-run-title">
-            <h2>{c && configLabel(c)}</h2>
+            <h2>{c && <ModelLabel base={c.base} effort={c.effort} />}</h2>
             <span>{c && configSub(c)}</span>
             <div>
-              <Chip state={state} />
+              <StatusChip state={state} />
               <b>{metric}</b>
             </div>
           </section>
@@ -1431,15 +1393,13 @@ function RunPanel({
           ) : (
             <>
               <section class="rx-judge">
-                <b>JUDGE</b>
+                <h3>Judge</h3>
                 <p>{clean(detailState.data.run.reason || 'No judge verdict recorded.')}</p>
               </section>
               <section class="rx-panel-section">
                 <header>
-                  <b>STEPS</b>
-                  <span>
-                    {detailState.data.steps.length} of {detailState.data.steps.length}
-                  </span>
+                  <h3>Steps</h3>
+                  <span>{detailState.data.steps.length}</span>
                 </header>
                 <div class="rx-steps">
                   {detailState.data.steps.length ? (
@@ -1465,7 +1425,7 @@ function RunPanel({
               </section>
               <section class="rx-panel-section">
                 <header>
-                  <b>FINAL FRAME</b>
+                  <h3>Final screenshot</h3>
                 </header>
                 <div class="rx-run-media">
                   {detailState.data.run.screenshotHref ? (
@@ -1474,7 +1434,7 @@ function RunPanel({
                       alt={`Final screenshot for ${c && configLabel(c)} ${taskId}`}
                     />
                   ) : (
-                    <div class="rx-media-placeholder">No final screenshot recorded</div>
+                    <div class="rx-media-placeholder">No final screenshot recorded.</div>
                   )}
                 </div>
               </section>
@@ -1484,7 +1444,7 @@ function RunPanel({
         <div class="rx-modal-col">
           <section class="rx-panel-section">
             <header>
-              <b>FULL TRACE</b>
+              <h3>Transcript</h3>
               {detailState.status === 'ready' && <span>{detailState.data.transcript.eventCount} events</span>}
             </header>
             {detailState.status === 'ready' ? (
@@ -1492,7 +1452,7 @@ function RunPanel({
             ) : (
               <div class="rx-panel-empty">
                 {detailState.status === 'error'
-                  ? 'No trace - the run details did not load.'
+                  ? 'No transcript: the run details did not load.'
                   : 'Loading transcript…'}
               </div>
             )}
