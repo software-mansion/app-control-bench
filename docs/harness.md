@@ -281,6 +281,10 @@ tooling from both ends:
 - **Host GUI automation is blocked.** `bench_env.none_shim_dir()` puts PATH shims in front of `osascript`,
   `osacompile`, `automator`, and `cliclick` that fail fast (exit 127); the Python Quartz/CGEvent path is
   separately closed (no pyobjc). Wired in via `run_env["PATH"]` for `tool == "none"`.
+- **The PATH is a stock macOS one.** After the shims comes `bench_env.NONE_STOCK_PATH`: `/etc/paths`
+  without `/usr/local/bin`, so `/usr/bin` (the Xcode command-line tools among it), `/bin`, `/usr/sbin`,
+  `/sbin` and the system cryptex. Nothing the host's owner installed is on it, Homebrew included. Each run
+  records its PATH in `env.json` (`path`).
 - **The preamble neutrally lists what exists** - a POSIX shell, the Xcode command-line tools
   (`xcrun` / `xcodebuild` / `xctest`), the `xcrun simctl` subcommands (`io … screenshot`, `launch`,
   `terminate`, `openurl`, `listapps`, `spawn`, `ui`, …), and the fact that `read` renders images - plus a
