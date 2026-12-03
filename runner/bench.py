@@ -275,7 +275,7 @@ def run_versions(tool, app, preloaded):
 # key, so a row on the site can never mix two checkpoints. (Silver/gemma local models are separate —
 # those run on the silver branch.)
 MODELS = {                                  # cell-model -> opencode provider/model id
-    # The 2026-11 edition's roster: the current small tier of each vendor, at low and high effort.
+    # The 2026-12 edition's roster: the current small tier of each vendor, at low and high effort.
     "haiku55_low":   "anthropic/claude-haiku-5-5",
     "haiku55_high":  "anthropic/claude-haiku-5-5",
     "gpt6luna_low":  "openai/gpt-6-luna",
@@ -736,7 +736,7 @@ def run_one(model_key, tool, task, force=False):
         # A temp directory of the run's own, removed at teardown. OpenCode keeps its scratch space in
         # $TMPDIR/opencode (pasted images, and where agents put the files they write), and the agent's
         # shell inherits $TMPDIR. Shared, it outlived every run: a no-tool agent could find the XCUITest
-        # projects earlier runs had built there and reuse them (2026-11, docs/history.md).
+        # projects earlier runs had built there and reuse them (2026-12, docs/history.md).
         run_tmp = run_tmp_dir()
         env["tmpdir"] = run_tmp
         run_env.update(TMPDIR=run_tmp + os.sep, TMP=run_tmp, TEMP=run_tmp)

@@ -1,0 +1,56 @@
+{
+  "cell": "gpt6luna_high:mobile-mcp",
+  "model": "gpt6luna_high",
+  "tool": "mobile-mcp",
+  "task": "element-05",
+  "app": "element",
+  "kind": "nav",
+  "nav_category": "settings-nav",
+  "needs_auth": true,
+  "returncode": 0,
+  "timed_out": false,
+  "wall_s": 19.5,
+  "provider_retries": 0,
+  "provider_retry_s": 0.0,
+  "n_tool_calls": 9,
+  "tool_names": [
+    "execute",
+    "mobile-mcp.mobile_list_available_devices",
+    "mobile-mcp.mobile_list_elements_on_screen",
+    "mobile-mcp.mobile_launch_app",
+    "mobile-mcp.mobile_list_elements_on_screen",
+    "mobile-mcp.mobile_click_on_screen_at_coordinates",
+    "mobile-mcp.mobile_list_elements_on_screen",
+    "mobile-mcp.mobile_click_on_screen_at_coordinates",
+    "mobile-mcp.mobile_list_elements_on_screen"
+  ],
+  "stderr_tail": "",
+  "ts": 1796292332,
+  "golden": {
+    "name": "bench-element-v5",
+    "udid": "8EB7145C-6C49-465B-AD23-60A75FD9F9BB"
+  },
+  "clone_udid": "6BDA1821-DADA-47E0-BBE2-7115F1F19D7A",
+  "sandboxed": false,
+  "versions": {
+    "schema": 2,
+    "edition": "2026-12",
+    "harness": "isolation-v5",
+    "surface": "mcp",
+    "skills": false,
+    "opencode": "2.3.0",
+    "opencode_pinned": "2.3.0",
+    "tool_loading": "code-mode",
+    "tool": "1.0.21",
+    "tool_pinned": "1.0.21",
+    "app": "1.11.40",
+    "app_pinned": "1.11.40",
+    "preload": {
+      "state": "present",
+      "s": 0.1
+    }
+  },
+  "effort_injected": 10,
+  "unknown_tool_calls": 0,
+  "mcp_direct_calls": 0
+}

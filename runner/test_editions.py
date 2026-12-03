@@ -261,13 +261,13 @@ def test_publish_gate_understands_both_layouts():
         print(f"skip publish gate ({e})")
         return
     flat = "results/gpt_low__argent@0.15.0/bsky-01/meta.json"
-    nested = "results/editions/2026-11/haiku55_low__argent@0.33.0/bsky-01/meta.json"
+    nested = "results/editions/2026-12/haiku55_low__argent@0.33.0/bsky-01/meta.json"
     check("a run in the bare tree is a run", publish.run_parts(flat) == ["gpt_low__argent@0.15.0", "bsky-01", "meta.json"])
     check("a run in an edition's tree is a run, gated on the same cell",
           publish.run_parts(nested) == ["haiku55_low__argent@0.33.0", "bsky-01", "meta.json"]
           and publish.model_of(publish.cell_of(nested)) == "haiku55_low")
-    for path in ("results/ledger.json", "results/editions/2026-11/ledger.json", "results/editions/2026-11",
-                 "results/editions/2026-11/x__y/bsky-01/deep/file", "results/x__y/bsky-01"):
+    for path in ("results/ledger.json", "results/editions/2026-12/ledger.json", "results/editions/2026-12",
+                 "results/editions/2026-12/x__y/bsky-01/deep/file", "results/x__y/bsky-01"):
         check(f"{path} is not a run", publish.run_parts(path) is None)
 
 

@@ -38,7 +38,7 @@ gets its own `configs/<tool>/opencode.json` template, and only that tool's serve
 
 ## mobile-mcp - MCP
 
-[Mobile MCP](https://github.com/mobile-next/mobile-mcp) (`@mobilenext/mobile-mcp`), added in the 2026-11
+[Mobile MCP](https://github.com/mobile-next/mobile-mcp) (`@mobilenext/mobile-mcp`), added in the 2026-12
 edition as the most widely used tool of the same kind after the two above: 10.6k GitHub stars and about 51k
 npm downloads a week on 2026-11-17, against 2.2k and 14k for `ios-simulator-mcp`, the next tool built for the
 same job. XcodeBuildMCP has more downloads (72k) but is a build tool first, and Maestro more stars (16.4k) but
@@ -102,25 +102,25 @@ the expected, correct result** - that gap *is* the measurement.
 
 | Tool | Pinned |
 | --- | --- |
-| argent | **0.34.0** |
-| agent-device | **0.21.40** |
-| mobile-mcp | **1.0.18** (with mobilecli 1.0.24) |
+| argent | **0.36.0** |
+| agent-device | **0.21.46** |
+| mobile-mcp | **1.0.21** (with mobilecli 1.0.25) |
 
-These are the versions the 2026-11 [edition](editions.md) records. The 2026-08 edition ran argent 0.13.0,
+These are the versions the 2026-12 [edition](editions.md) records. The 2026-08 edition ran argent 0.13.0,
 0.15.0 and 0.21.0, and agent-device 0.17.6 and 0.20.10.
 
 Installing them on the bench host:
 
-- **argent** - `npm install -g @swmansion/argent@0.34.0`. Its skills and rule ship in the package.
-- **mobile-mcp** - `npm install -g @mobilenext/mobile-mcp@1.0.18`, which also installs mobilecli. Then add
+- **argent** - `npm install -g @swmansion/argent@0.36.0`. Its skills and rule ship in the package.
+- **mobile-mcp** - `npm install -g @mobilenext/mobile-mcp@1.0.21`, which also installs mobilecli. Then add
   its agent to the golden: `mobilecli agent install --device <golden udid>` while the golden is booted for
   maintenance.
-- **agent-device** - `npm install agent-device@0.21.40`, plus the `skills/` directory of
-  `callstack/agent-device` at tag `v0.21.40` copied into the installed package, with `BENCH_AGENT_DEVICE`
+- **agent-device** - `npm install agent-device@0.21.46`, plus the `skills/` directory of
+  `callstack/agent-device` at tag `v0.21.46` copied into the installed package, with `BENCH_AGENT_DEVICE`
   pointing at its `bin/agent-device.mjs`. The npm package has the CLI but not the `skills/` the harness
   stages, so without the copy it runs with no agent-device skills. A built checkout of the tag does not work
-  instead: its `package.json` says `0.21.40-dev`, which names the result cell and which the host preload,
-  verified for exactly 0.21.40, refuses
+  instead: its `package.json` says `0.21.46-dev`, which names the result cell and which the host preload,
+  verified for exactly 0.21.46, refuses
   ([harness.md](harness.md#host-preload-one-time-tool-setup-outside-the-timer)).
 
 A toolkit's version is part of the axis the site compares, not a footnote on it: a result belongs to

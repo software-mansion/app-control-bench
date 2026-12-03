@@ -63,7 +63,7 @@ on a fresh clone:
 | argent 0.15.0 over MCP, `describe` + `screenshot` (median of 5) | 5.27 s | 5.19 s | 4.89 s |
 | argent, new install on a used HOME (a version bump) | 5.28 s | 5.06 s | 4.89 s |
 
-Those were measured at the versions named. At the versions now pinned (agent-device 0.21.40, argent 0.34.0)
+Those were measured at the versions named. At agent-device 0.21.40 and argent 0.34.0
 the preloads themselves were re-run on the bench host - agent-device's runner build took 10.3 s, argent's
 two launches 0.8 s, mobilecli's 0.1 s - but the timed-session comparison was not repeated.
 
@@ -77,7 +77,7 @@ agent-device, installing and launching the runner on the clone (`xcodebuild test
 argent, the tool-server (which reconfigures every booted simulator as it starts), the per-device
 `simulator-server`, `ax-service` and the injected dylibs.
 
-**agent-device 0.21.40 has no device-free build command** (`prepare ios-runner` builds the runner and then
+**agent-device 0.21.46 has no device-free build command** (`prepare ios-runner` builds the runner and then
 starts it on a device). `runner/preload-agent-device.mjs` therefore calls the function every session calls,
 `ensureXctestrunArtifact`, so the artifact and its manifest are exactly what the tool's own next session
 looks for. Its check asks the tool's own `evaluateExistingXctestrun` whether a cache directory is reusable
@@ -101,7 +101,8 @@ None of that is public API, and how the script reaches it is tied to the pinned 
 Earlier versions differed: through 0.17.6 the cache lived in `~/.agent-device/ios-runner/` and the function
 had to be exported by a load hook on a hashed chunk; 0.18.3 added `doctor --platform ios`, which starts the
 same build in the background without waiting for it; 0.19.0 moved the cache to
-`~/.agent-device/apple-runner/`.
+`~/.agent-device/apple-runner/`. 0.21.46 moved `evaluateExistingXctestrun` from `dist/src/runner-lease.js` to
+`dist/src/runner-cache.js`.
 
 A tool added to `bench.TOOLS` needs a `PRELOAD` entry - empty, with its evidence, if it has nothing to
 preload.

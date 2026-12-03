@@ -81,6 +81,12 @@ Run it from the checkout's `dev-env/`, as an ES module on the checkout's Node 24
 `NODE_ENV=development ./dev-infra/with-test-redis-and-db.sh node ./bench-server.ts`. The wrapper starts the
 Postgres and Redis the AppView needs, through `docker compose`.
 
+Before every start, remove the previous start's containers and their anonymous volumes. From `dev-env/dev-infra/`,
+run `docker compose -f docker-compose.yaml rm -f --stop --volumes db_test redis_test`. A reused Postgres volume
+still holds the old seed's posts by accounts whose DIDs no longer exist, so the feed shows "Invalid Handle"
+(2026-12-02, [history](../history.md#data-that-was-thrown-away-and-why)). On radoniusz, `~/dev/bsky-backend.sh`
+runs both commands in the `bsky-backend` screen.
+
 ### Rebuilding the surface on the host from nothing (done 2026-11-17)
 
 The checkout, its `node_modules`, the backend files and the Docker images had all been removed from radoniusz.

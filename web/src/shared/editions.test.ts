@@ -3,14 +3,14 @@ import { describe, expect, it } from 'vitest';
 import type { Edition } from './contract';
 import { editionPrefix, editionSummary, pagePath } from './editions';
 
-const routing = { defaultEditionId: '2026-11' };
+const routing = { defaultEditionId: '2026-12' };
 
 describe('edition routing', () => {
   it('serves the default edition at the site root', () => {
-    expect(editionPrefix(routing, '2026-11')).toBe('');
-    expect(pagePath(routing, 'report', '2026-11')).toBe('/');
-    expect(pagePath(routing, 'explorer', '2026-11')).toBe('/index-runs');
-    expect(pagePath(routing, 'telemetry', '2026-11')).toBe('/index-telemetry');
+    expect(editionPrefix(routing, '2026-12')).toBe('');
+    expect(pagePath(routing, 'report', '2026-12')).toBe('/');
+    expect(pagePath(routing, 'explorer', '2026-12')).toBe('/index-runs');
+    expect(pagePath(routing, 'telemetry', '2026-12')).toBe('/index-telemetry');
   });
 
   it('serves every other edition under its own prefix', () => {
@@ -23,7 +23,7 @@ describe('edition routing', () => {
 
 describe('edition summary', () => {
   const edition: Edition = {
-    id: '2026-11',
+    id: '2026-12',
     label: 'November 2026',
     current: true,
     ranked: true,

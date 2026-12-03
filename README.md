@@ -16,29 +16,30 @@ also built this benchmark. That is why the setup is published before the run, an
 screenshot, transcript, prompt, verdict and timing ships in this repo afterwards: so you can check the
 result rather than take our word for it.
 
-## November 2026 edition: in progress
+## December 2026 edition: in progress
 
-**Three of the four tools have been run; Mobile MCP has not.** The setup was published for review
-before the run, so that the makers of the tools we compare argent with could tell us what is wrong or
-unfair about how their tool is set up before any number existed. argent and agent-device confirmed
-theirs and were run on 2026-11-20, with the no-tool control: 720 runs, all judged, in
-[`results/editions/2026-11/`](results/editions/2026-11/). Mobile MCP runs once its maintainers have
-confirmed its setup, and the edition's results are written up only then.
+**All four tools have been run; the results are not written up yet.** The setup was published for
+review before the run, so that the makers of the tools we compare argent with could tell us what is
+wrong or unfair about how their tool is set up before any number existed. argent 0.36.0, agent-device
+0.21.46 and Mobile MCP 1.0.21, the releases current on 2026-12-02, were run on 2026-12-02 and 2026-12-03
+beside the no-tool control: 960 runs, all judged, in
+[`results/editions/2026-12/`](results/editions/2026-12/). argent 0.34.0 and agent-device 0.21.40,
+run on 2026-11-20, stay there as cells of their own ([`docs/editions.md`](docs/editions.md)).
 
 Four tasks were reworded during the run because their prompt and their success criterion disagreed, and
 the Bluesky surface was fixed so that feed images load; every affected run was re-run for every tool.
 [`docs/history.md`](docs/history.md#data-that-was-thrown-away-and-why) has the details.
 
-| | November 2026 | August 2026 (published) |
+| | December 2026 | August 2026 (published) |
 | --- | --- | --- |
 | Agent harness | [OpenCode](https://opencode.ai) 2.3.0, MCP tools loaded on demand ("code mode") | OpenCode 1.4.3, every MCP tool schema in every request |
 | Models | `claude-haiku-5-5` and `gpt-6-luna`, each at low and high reasoning effort | haiku-4.5 and gpt-5.4-mini, low and high |
-| Tools | argent 0.34.0, agent-device 0.21.40, Mobile MCP 1.0.18, and a no-tool control | argent 0.15.0, agent-device 0.17.6, no-tool control |
+| Tools | argent 0.36.0, agent-device 0.21.46, Mobile MCP 1.0.21, and a no-tool control | argent 0.15.0, agent-device 0.17.6, no-tool control |
 | Judge | GPT-6.1 Sol, vision, temperature 0 | GPT-5.4, vision, temperature 0 |
 | Tasks | 60: Bluesky 1.122.0 (30) and Element iOS 1.11.40 (30) | the same 60 |
 | Matrix | 4 models x 4 tools x 60 tasks = 960 runs, one attempt each | 720 runs |
 
-All three are the releases current on 2026-11-19. If a newer release of your tool should be the one
+All three are the releases current on 2026-12-02. If a newer release of your tool should be the one
 measured, say so and we will pin that.
 
 ### How each tool is set up
@@ -52,9 +53,9 @@ what the tool itself ships.
 
 | | [argent](https://github.com/software-mansion/argent) | [agent-device](https://github.com/callstack/agent-device) | [Mobile MCP](https://github.com/mobile-next/mobile-mcp) | no tool |
 | --- | --- | --- | --- | --- |
-| Version | 0.34.0 | 0.21.40 | 1.0.18 (mobilecli 1.0.24) | - |
+| Version | 0.36.0 | 0.21.46 | 1.0.21 (mobilecli 1.0.25) | - |
 | Surface | MCP stdio server (`argent mcp`) | CLI, run as shell commands | MCP stdio server (`mcp-server-mobile`) | stock shell, Xcode CLI tools, `xcrun simctl` |
-| Installed from | npm `@swmansion/argent` | npm `agent-device`, plus the `skills/` directory of the repo at tag `v0.21.40` | npm `@mobilenext/mobile-mcp` | - |
+| Installed from | npm `@swmansion/argent` | npm `agent-device`, plus the `skills/` directory of the repo at tag `v0.21.46` | npm `@mobilenext/mobile-mcp` | - |
 | Guidance staged for the agent | every skill the package ships, and its `rules/argent.md` | every skill in the tag's `skills/` | none: it ships no skills or rules, so the agent gets its tool descriptions and the server's own MCP instructions | none |
 | Preamble sentence | "Drive it with the argent MCP tools. Consult your available argent skills for how to interact with the device." | "Drive it with the agent-device CLI, which you run as shell commands. This simulator is already agent-device's default target, so you do not need to pass --udid. Consult your available agent-device skill(s) and the CLI's own help for the workflow." | "Drive it with the mobile-mcp MCP tools, passing this simulator's udid as their device." | a neutral list of the native tooling on the system |
 | Device targeting | the one booted clone | `AGENT_DEVICE_CONFIG` names the clone, so no `--udid` is needed | the udid is in the preamble, since every tool takes a device id | `simctl` is scoped to the run's own clone |
@@ -108,7 +109,7 @@ Open an issue or a pull request against this branch. The things we most want to 
 ## August 2026 edition: what the numbers say
 
 These are the published results of the previous edition: gpt-5.4-mini and haiku-4.5 on OpenCode 1.4.3,
-argent 0.15.0 and agent-device 0.17.6, judged by GPT-5.4. Nothing here is compared with the November
+argent 0.15.0 and agent-device 0.17.6, judged by GPT-5.4. Nothing here is compared with the December
 2026 edition, which changes the harness, the models, the tool versions and the judge.
 
 720 runs: 4 model configurations x 3 tool conditions x 60 tasks, one attempt each.
@@ -198,7 +199,7 @@ process group (Mobile MCP's `mobilecli` daemon gets a per-run home and is killed
 agent-device's detached daemon gets a per-run state directory and exact stop command. These
 differences do not change task timing or model permissions.
 
-Scoring is a separate, resumable pass. A vision model (GPT-6.1 Sol at temperature 0 in the November
+Scoring is a separate, resumable pass. A vision model (GPT-6.1 Sol at temperature 0 in the December
 2026 edition, GPT-5.4 before it) sees the final screenshot, the task the agent was given, the
 description of the solved screen and the list of actions taken, and returns success / partial / fail.
 The prompt is explicit that the task text is the authority: an agent is never marked down for skipping

@@ -111,7 +111,7 @@ Every `meta.json` carries a `versions` block:
 
 ```json
 "versions": {
-  "schema": 2, "edition": "2026-11", "harness": "isolation-v5", "surface": "mcp", "skills": true,
+  "schema": 2, "edition": "2026-12", "harness": "isolation-v5", "surface": "mcp", "skills": true,
   "opencode": "2.3.0", "opencode_pinned": "2.3.0", "tool_loading": "code-mode",
   "tool": "0.15.0", "tool_pinned": "0.15.0", "app": "1.122.0", "app_pinned": "1.122.0",
   "preload": {"state": "present", "s": 0.0}

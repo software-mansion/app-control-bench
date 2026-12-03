@@ -1,0 +1,52 @@
+{
+  "cell": "haiku55_low:agent-device",
+  "model": "haiku55_low",
+  "tool": "agent-device",
+  "task": "bsky-24",
+  "app": "bluesky",
+  "kind": "interact",
+  "nav_category": "react",
+  "needs_auth": true,
+  "returncode": 0,
+  "timed_out": false,
+  "wall_s": 15.3,
+  "provider_retries": 0,
+  "provider_retry_s": 0.0,
+  "n_tool_calls": 5,
+  "tool_names": [
+    "skill",
+    "shell",
+    "shell",
+    "shell",
+    "shell"
+  ],
+  "stderr_tail": "",
+  "ts": 1796251776,
+  "golden": {
+    "name": "bench-golden-bsky-v10",
+    "udid": "90D4E411-EAC5-4405-82E3-CCDD72BDD56F"
+  },
+  "clone_udid": "E4D8FB45-9F98-40CC-A451-590D933CF170",
+  "sandboxed": false,
+  "versions": {
+    "schema": 2,
+    "edition": "2026-12",
+    "harness": "isolation-v5",
+    "surface": "cli",
+    "skills": true,
+    "opencode": "2.3.0",
+    "opencode_pinned": "2.3.0",
+    "tool_loading": "code-mode",
+    "tool": "0.21.46",
+    "tool_pinned": "0.21.46",
+    "app": "1.122.0",
+    "app_pinned": "1.122.0",
+    "preload": {
+      "state": "present",
+      "s": 0.2
+    }
+  },
+  "effort_injected": 5,
+  "unknown_tool_calls": 0,
+  "mcp_direct_calls": 0
+}

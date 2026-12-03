@@ -1,6 +1,6 @@
 """Model roster for the benchmark report: the configurations the site ranks.
 
-The 2026-11 edition runs the first four (configs/editions.json); the rest are the August 2026
+The 2026-12 edition runs the first four (configs/editions.json); the rest are the August 2026
 edition's. INTERNAL_MODELS is empty: this repository carries no run the report has to hide.
 """
 

@@ -1,0 +1,58 @@
+{
+  "cell": "haiku55_low:none",
+  "model": "haiku55_low",
+  "tool": "none",
+  "task": "bsky-03",
+  "app": "bluesky",
+  "kind": "nav",
+  "nav_category": "search",
+  "needs_auth": true,
+  "returncode": 0,
+  "timed_out": false,
+  "wall_s": 18.0,
+  "provider_retries": 0,
+  "provider_retry_s": 0.0,
+  "n_tool_calls": 11,
+  "tool_names": [
+    "read",
+    "shell",
+    "shell",
+    "shell",
+    "read",
+    "read",
+    "shell",
+    "read",
+    "shell",
+    "shell",
+    "read"
+  ],
+  "stderr_tail": "",
+  "ts": 1795513389,
+  "golden": {
+    "name": "bench-golden-bsky-v7",
+    "udid": "25AD7234-75B7-4CF4-8E6B-D5D71044E537"
+  },
+  "clone_udid": "058B2028-0505-4694-B9D1-FDD70A1523C7",
+  "sandboxed": true,
+  "versions": {
+    "schema": 2,
+    "edition": "2026-12",
+    "harness": "isolation-v5",
+    "surface": "shell",
+    "skills": false,
+    "opencode": "2.3.0",
+    "opencode_pinned": "2.3.0",
+    "tool_loading": "code-mode",
+    "tool": null,
+    "tool_pinned": null,
+    "app": "1.122.0",
+    "app_pinned": "1.122.0",
+    "preload": {
+      "state": "none",
+      "s": 0.0
+    }
+  },
+  "effort_injected": 7,
+  "unknown_tool_calls": 0,
+  "mcp_direct_calls": 0
+}
