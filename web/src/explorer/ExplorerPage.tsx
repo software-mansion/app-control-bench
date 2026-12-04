@@ -1318,8 +1318,10 @@ function RunPanel({
   const c = cfgById.get(configId);
   const cell = cellAt(taskId, configId);
   const state = displayState(taskId, configId);
+  // A pending cell was never run, so it has no RunDetail to fetch.
+  const ran = cell !== undefined && cell.lifecycle !== 'pending';
 
-  const [detailState, setDetailState] = useState<LoadState<RunDetail>>({ status: 'loading' });
+  const [detailState, setDetailState] = useState<LoadState<RunDetail> | { status: 'not-run' }>({ status: 'loading' });
   const [transcriptState, setTranscriptState] = useState<DeferredLoadState<RunTranscript>>({ status: 'idle' });
 
   // One request per opened run, and only when it is opened. report.py inlined every run's facts and
@@ -1332,6 +1334,10 @@ function RunPanel({
       setDetailState({ status: 'error', message: 'Configuration not found.' });
       return;
     }
+    if (!ran) {
+      setDetailState({ status: 'not-run' });
+      return;
+    }
     loadRunDetail(manifest, c.modelId, c.toolId, taskId)
       .then((d) => {
         if (live) setDetailState({ status: 'ready', data: d });
@@ -1342,7 +1348,7 @@ function RunPanel({
     return () => {
       live = false;
     };
-  }, [c, taskId, manifest]);
+  }, [c, ran, taskId, manifest]);
 
   // The trace is a second request, made once the detail names a transcript. A run with no transcript
   // has href null and must never produce a request (contract line 247).
@@ -1388,6 +1394,8 @@ function RunPanel({
           </section>
           {detailState.status === 'loading' ? (
             <div class="rx-panel-empty">Loading run details…</div>
+          ) : detailState.status === 'not-run' ? (
+            <div class="rx-panel-empty">No run recorded.</div>
           ) : detailState.status === 'error' ? (
             <div class="rx-panel-empty">Could not load run details: {detailState.message}</div>
           ) : (
@@ -1451,9 +1459,11 @@ function RunPanel({
               <Trace detail={detailState.data} transcriptState={transcriptState} />
             ) : (
               <div class="rx-panel-empty">
-                {detailState.status === 'error'
-                  ? 'No transcript: the run details did not load.'
-                  : 'Loading transcript…'}
+                {detailState.status === 'not-run'
+                  ? 'No transcript recorded.'
+                  : detailState.status === 'error'
+                    ? 'No transcript: the run details did not load.'
+                    : 'Loading transcript…'}
               </div>
             )}
           </section>
