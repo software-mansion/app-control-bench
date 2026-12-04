@@ -55,7 +55,9 @@ Aggregation and rendering live in TypeScript under `web/src/`. `web/src/shared/m
   so its top row is the best at that one thing; hovering or focusing a configuration lights it in all three.
   A bar's colour is its tool (`--tool-*` in `runner/theme.css`, the one place a result takes a hue), so a
   tool can be followed down three independently sorted charts; the no-tool baseline is a neutral hatch. Completion carries a 95% interval whisker (Wilson, over the
-  configuration's runs). Scales are linear from zero; where a baseline bar would run past 1.5 times the longest
+  configuration's runs). The time and cost charts draw only configurations with at least 90% completion
+  (`MIN_COMPLETION`), since speed and price mean little for a configuration that mostly fails and a cheap
+  failure would otherwise top the chart; a note under each says how many fall below. Scales are linear from zero; where a baseline bar would run past 1.5 times the longest
   tool bar, the scale is set by the tools and the baseline bar is cut at the edge with its full value printed.
   Tool pills above the charts hide any tool, the baseline included, which refits the scales. Below 1000px,
   where the charts stack, one shows at a time and metric pills pick it. The edition and tool-version controls sit in the
