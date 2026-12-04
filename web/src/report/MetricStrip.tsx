@@ -13,6 +13,7 @@ import {
   fmtCost,
   fmtCostPerRun,
   fmtTime,
+  pct,
   pct1,
 } from "../shared/format";
 import { SectionHeader } from "../ui/Chrome";
@@ -35,7 +36,17 @@ type Chart = {
   hover: (row: LeaderRow) => string;
   /** Higher is better: sorted descending, and drawn on a fixed 0–100% scale. */
   descending: boolean;
+  /**
+   * Only configurations whose completion reaches this share are drawn. Speed and price mean little for
+   * a configuration that mostly fails, and a cheap failure would otherwise top the chart.
+   */
+  minCompletion?: number;
 };
+
+/** The completion a configuration needs to appear in the time and cost charts. */
+const MIN_COMPLETION = 0.9;
+/** Absorbs float error, so a completion of exactly 90% is not dropped as 0.8999…. */
+const EPSILON = 1e-9;
 
 const CHARTS: Chart[] = [
   {
@@ -57,6 +68,7 @@ const CHARTS: Chart[] = [
     hover: (row) =>
       `${fmtTime(row.avgSeconds)} over all ${row.n} runs; ${fmtTime(row.avgSecondsSuccess)} over successful runs only`,
     descending: false,
+    minCompletion: MIN_COMPLETION,
   },
   {
     id: "cost",
@@ -66,6 +78,7 @@ const CHARTS: Chart[] = [
     text: (row) => fmtCost(row.avgPrice),
     hover: (row) => fmtCostPerRun(row.avgPrice),
     descending: false,
+    minCompletion: MIN_COMPLETION,
   },
 ];
 
@@ -218,8 +231,8 @@ export function MetricStrip({
     <section class="metric-strip-section" id="results" aria-labelledby="results-title">
       <SectionHeader title="Results" titleId="results-title" aside={children}>
         Every model and tool pairing, ranked three ways.
-        {runs > 0 && ` Each configuration ran the same ${runs} tasks once.`} Time and cost are means over all of those runs, failures included. Whiskers mark a 95%
-        interval on completion.
+        {runs > 0 && ` Each configuration ran the same ${runs} tasks once.`} Time and cost are means over all of those runs, failures included, and rank only
+        configurations that complete at least {pct(MIN_COMPLETION)} of them. Whiskers mark a 95% interval on completion.
       </SectionHeader>
 
       <div class="ms-controls">
@@ -267,8 +280,13 @@ export function MetricStrip({
         onMouseLeave={() => setActive(null)}
       >
         {CHARTS.map((chart) => {
-          const sorted = sortRows(rows, chart);
-          const { max, broken } = domain(rows, chart, baselineToolId);
+          const floor = chart.minCompletion;
+          const eligible =
+            floor === undefined
+              ? rows
+              : rows.filter((row) => row.completion >= floor - EPSILON);
+          const sorted = sortRows(eligible, chart);
+          const { max, broken } = domain(eligible, chart, baselineToolId);
           return (
             <figure
               class={`ms-chart ms-${chart.id}${shown === chart.id ? " is-shown" : ""}`}
@@ -304,6 +322,16 @@ export function MetricStrip({
                   );
                 })}
               </ol>
+              {floor !== undefined && sorted.length === 0 && (
+                <p class="ms-note">No shown configuration reaches {pct(floor)} completion.</p>
+              )}
+              {floor !== undefined && sorted.length > 0 && (
+                <p class="ms-note">
+                  {rows.length - sorted.length > 0
+                    ? `Only configurations at ${pct(floor)} completion or above; ${rows.length - sorted.length} below it are left out.`
+                    : `Only configurations at ${pct(floor)} completion or above.`}
+                </p>
+              )}
               {broken && (
                 <p class="ms-note">
                   Baseline bars run past the scale; their full value is printed.
